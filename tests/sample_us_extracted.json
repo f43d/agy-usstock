@@ -1,0 +1,117 @@
+{
+  "meta": {
+    "ticker": "SAMPLE",
+    "company_name": "Sample US Tech Corp",
+    "cik": "0000000001",
+    "market": "US",
+    "accounting_standard": "US GAAP",
+    "sector_module": "non_financial",
+    "currency": "USD"
+  },
+  "periods": [
+    {
+      "period_id": "FY2024",
+      "period_type": "FY",
+      "period_end": "2024-12-31",
+      "filing_date": "2025-02-15",
+      "unit_multiplier": 1.0,
+      "income_statement": {
+        "revenue": 100000000000,
+        "cost_of_revenue": 42000000000,
+        "gross_profit": 58000000000,
+        "rd_expense": 15000000000,
+        "sga_expense": 13000000000,
+        "operating_income": 30000000000,
+        "interest_expense": 1200000000,
+        "pretax_income": 29500000000,
+        "tax_expense": 5900000000,
+        "net_income": 23600000000,
+        "diluted_shares": 2000000000
+      },
+      "balance_sheet": {
+        "cash_and_equivalents": 22000000000,
+        "short_term_investments": 18000000000,
+        "accounts_receivable": 12000000000,
+        "inventory": 3000000000,
+        "current_assets": 58000000000,
+        "ppe_net": 28000000000,
+        "goodwill": 10000000000,
+        "intangible_assets": 4000000000,
+        "total_assets": 110000000000,
+        "accounts_payable": 8000000000,
+        "short_term_debt": 3000000000,
+        "current_liabilities": 26000000000,
+        "long_term_debt": 22000000000,
+        "operating_lease_liability_current": 1000000000,
+        "operating_lease_liability_noncurrent": 4000000000,
+        "total_liabilities": 55000000000,
+        "total_equity": 55000000000
+      },
+      "cash_flow": {
+        "ocf": 34000000000,
+        "icf": -14000000000,
+        "fcf_financing": -18000000000,
+        "fx_effect_on_cash": 0,
+        "beginning_cash": 20000000000,
+        "ending_cash": 22000000000,
+        "capex": 7000000000,
+        "depreciation_amortization": 5500000000,
+        "sbc": 4200000000,
+        "buybacks": 12000000000,
+        "dividends_paid": 4000000000
+      }
+    },
+    {
+      "period_id": "FY2025",
+      "period_type": "FY",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-02-14",
+      "unit_multiplier": 1.0,
+      "income_statement": {
+        "revenue": 114000000000,
+        "cost_of_revenue": 46500000000,
+        "gross_profit": 67500000000,
+        "rd_expense": 16500000000,
+        "sga_expense": 14000000000,
+        "operating_income": 37000000000,
+        "interest_expense": 1100000000,
+        "pretax_income": 36800000000,
+        "tax_expense": 7360000000,
+        "net_income": 29440000000,
+        "diluted_shares": 1960000000
+      },
+      "balance_sheet": {
+        "cash_and_equivalents": 26000000000,
+        "short_term_investments": 21000000000,
+        "accounts_receivable": 13200000000,
+        "inventory": 3100000000,
+        "current_assets": 66000000000,
+        "ppe_net": 30000000000,
+        "goodwill": 10000000000,
+        "intangible_assets": 3500000000,
+        "total_assets": 120000000000,
+        "accounts_payable": 8800000000,
+        "short_term_debt": 2500000000,
+        "current_liabilities": 27000000000,
+        "long_term_debt": 20000000000,
+        "operating_lease_liability_current": 1000000000,
+        "operating_lease_liability_noncurrent": 3800000000,
+        "total_liabilities": 54000000000,
+        "total_equity": 66000000000
+      },
+      "cash_flow": {
+        "ocf": 41000000000,
+        "icf": -15000000000,
+        "fcf_financing": -22000000000,
+        "fx_effect_on_cash": 0,
+        "beginning_cash": 22000000000,
+        "ending_cash": 26000000000,
+        "capex": 8000000000,
+        "depreciation_amortization": 6200000000,
+        "sbc": 4600000000,
+        "buybacks": 15000000000,
+        "dividends_paid": 4500000000
+      }
+    }
+  ]
+}

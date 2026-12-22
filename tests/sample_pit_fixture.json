@@ -1,0 +1,61 @@
+{
+  "rebalance_dates": ["2023-04-01", "2024-04-01"],
+  "fundamentals": {
+    "QUAL": [
+      {
+        "period_id": "FY2021", "period_end": "2021-12-31", "filing_date": "2022-02-15",
+        "income_statement": {"revenue": 50e9, "gross_profit": 30e9, "operating_income": 15e9, "net_income": 12e9, "diluted_shares": 1e9, "sga_expense": 6e9},
+        "balance_sheet": {"cash_and_equivalents": 15e9, "accounts_receivable": 5e9, "current_assets": 25e9, "ppe_net": 15e9, "total_assets": 50e9, "current_liabilities": 10e9, "long_term_debt": 8e9, "total_liabilities": 20e9, "total_equity": 30e9},
+        "cash_flow": {"ocf": 16e9, "capex": 3e9, "depreciation_amortization": 2.5e9, "sbc": 1e9}
+      },
+      {
+        "period_id": "FY2022", "period_end": "2022-12-31", "filing_date": "2023-02-15",
+        "income_statement": {"revenue": 58e9, "gross_profit": 36e9, "operating_income": 19e9, "net_income": 15e9, "diluted_shares": 0.98e9, "sga_expense": 6.5e9},
+        "balance_sheet": {"cash_and_equivalents": 18e9, "accounts_receivable": 5.5e9, "current_assets": 29e9, "ppe_net": 16e9, "total_assets": 55e9, "current_liabilities": 10.5e9, "long_term_debt": 7e9, "total_liabilities": 19e9, "total_equity": 36e9},
+        "cash_flow": {"ocf": 20e9, "capex": 3.2e9, "depreciation_amortization": 2.8e9, "sbc": 1.1e9}
+      },
+      {
+        "period_id": "FY2023", "period_end": "2023-12-31", "filing_date": "2024-02-14",
+        "income_statement": {"revenue": 66e9, "gross_profit": 42e9, "operating_income": 23e9, "net_income": 18.5e9, "diluted_shares": 0.96e9, "sga_expense": 7e9},
+        "balance_sheet": {"cash_and_equivalents": 22e9, "accounts_receivable": 6e9, "current_assets": 34e9, "ppe_net": 17e9, "total_assets": 61e9, "current_liabilities": 11e9, "long_term_debt": 6e9, "total_liabilities": 18e9, "total_equity": 43e9},
+        "cash_flow": {"ocf": 24e9, "capex": 3.5e9, "depreciation_amortization": 3e9, "sbc": 1.2e9}
+      }
+    ],
+    "TRAP": [
+      {
+        "period_id": "FY2021", "period_end": "2021-12-31", "filing_date": "2022-02-20",
+        "income_statement": {"revenue": 40e9, "gross_profit": 16e9, "operating_income": 4e9, "net_income": 3e9, "diluted_shares": 1e9, "sga_expense": 7e9},
+        "balance_sheet": {"cash_and_equivalents": 3e9, "accounts_receivable": 7e9, "current_assets": 15e9, "ppe_net": 25e9, "total_assets": 60e9, "current_liabilities": 14e9, "long_term_debt": 24e9, "total_liabilities": 42e9, "total_equity": 18e9},
+        "cash_flow": {"ocf": 2.5e9, "capex": 2.2e9, "depreciation_amortization": 3e9, "sbc": 1.2e9}
+      },
+      {
+        "period_id": "FY2022", "period_end": "2022-12-31", "filing_date": "2023-02-20",
+        "income_statement": {"revenue": 39e9, "gross_profit": 14.5e9, "operating_income": 2.8e9, "net_income": 2.2e9, "diluted_shares": 1.05e9, "sga_expense": 7.5e9},
+        "balance_sheet": {"cash_and_equivalents": 2.5e9, "accounts_receivable": 9.5e9, "current_assets": 16e9, "ppe_net": 26e9, "total_assets": 64e9, "current_liabilities": 16e9, "long_term_debt": 28e9, "total_liabilities": 48e9, "total_equity": 16e9},
+        "cash_flow": {"ocf": 1.2e9, "capex": 2.4e9, "depreciation_amortization": 2.8e9, "sbc": 1.4e9}
+      },
+      {
+        "period_id": "FY2023", "period_end": "2023-12-31", "filing_date": "2024-02-20",
+        "income_statement": {"revenue": 37e9, "gross_profit": 13e9, "operating_income": 2e9, "net_income": 1.5e9, "diluted_shares": 1.1e9, "sga_expense": 7.8e9},
+        "balance_sheet": {"cash_and_equivalents": 2e9, "accounts_receivable": 10.5e9, "current_assets": 16.5e9, "ppe_net": 27e9, "total_assets": 66e9, "current_liabilities": 18e9, "long_term_debt": 30e9, "total_liabilities": 51e9, "total_equity": 15e9},
+        "cash_flow": {"ocf": 0.9e9, "capex": 2.2e9, "depreciation_amortization": 2.6e9, "sbc": 1.5e9}
+      }
+    ]
+  },
+  "prices": {
+    "QUAL": [
+      ["2023-04-03", 150.0],
+      ["2023-10-02", 172.0],
+      ["2024-04-02", 195.0],
+      ["2024-10-02", 220.0],
+      ["2025-04-02", 245.0]
+    ],
+    "TRAP": [
+      ["2023-04-03", 40.0],
+      ["2023-10-02", 36.0],
+      ["2024-04-02", 32.0],
+      ["2024-10-02", 28.0],
+      ["2025-04-02", 25.0]
+    ]
+  }
+}

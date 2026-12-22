@@ -1,0 +1,18 @@
+# Model routing for agy-usstock (Google Antigravity)
+lead_analyst:
+  model: pro
+  role: Chief US Equity Analyst & Editor-in-Chief
+
+subagents:
+  us-extractor:
+    model: flash
+    role: SEC EDGAR XBRL & Footnote Extractor + Deterministic Verifier
+  us-forensic:
+    model: pro
+    role: US GAAP Forensic, Quality & Capital Allocation Analyst
+  us-market:
+    model: flash
+    role: US Market Data, Peer Valuation & Catalyst Specialist
+  us-auditor:
+    model: flash
+    role: Strictly Read-Only Independent Auditor (paired with check_us_numbers.py)

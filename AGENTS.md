@@ -1,0 +1,49 @@
+# agy-usstock — US Equity Fundamental & Forensic Analysis Suite (Antigravity Native)
+
+A standalone, zero-hallucination US equity research and quantitative screening suite for **Google Antigravity**, completely isolated from A-share/HKEX frameworks. Built on **`edgartools` (SEC EDGAR XBRL + footnotes)**, **`yfinance` + FRED** (market data & 10Y Treasury yields, `$0` cost), **empirically validated US frameworks** (Piotroski F-Score, Beneish M-Score, Sloan Accruals, `FCF − SBC`, ROIC vs. WACC, Reverse DCF), and **point-in-time backtesting** (`backtest_pit.py`).
+
+## One-Sentence Trigger
+
+Simply say: **"Analyze US stock AAPL"** (or any US ticker / company name, or `/us-stock-analysis`). Full Phase 0–5 SOP lives in `.agents/skills/us-stock-analysis/SKILL.md`.
+
+## Repository Structure
+
+- `.agents/rules/us-iron-rules.md` — Six non-negotiable US forensic & deterministic math rules
+- `.agents/skills/us-stock-analysis/` — Main skill SOP, deterministic Python scripts (`scripts/`), sector routing & report blueprints (`references/`), and clean self-contained HTML styling (`assets/`)
+- `.agents/agents/` — 4 specialized subagents:
+  - `us-extractor` (`flash`): SEC EDGAR XBRL & targeted footnote extraction (`fetch_edgar.py`) + deterministic verification (`verify_us_financials.py`)
+  - `us-forensic` (`pro`): US GAAP forensic audit (GAAP vs. Non-GAAP bridge, SBC dilution, capital allocation, off-balance-sheet leases/debt, Form 4 insider activity, sector-specific KPIs)
+  - `us-market` (`flash`): Market snapshot, peer multiples, 10Y Treasury risk-free rate (`fetch_us_market.py`), and post-filing catalysts
+  - `us-auditor` (`flash`, strictly read-only): Independent audit paired with deterministic `check_us_numbers.py`
+- `scripts/` → `.agents/skills/us-stock-analysis/scripts/` (relative symlink, single source of truth)
+- `models.yaml` — Lead analyst & subagent model routing
+- `companies/<TICKER>/` — Per-ticker `stance.md` thesis tracker
+- `workspace/<TICKER>/` — Per-ticker isolated forensic working files (JSON, markdown extracts, audit logs)
+- `output/` — Final deliverables (Markdown, self-contained HTML)
+- `tests/` — Deterministic smoke test fixtures
+
+## Common Commands
+
+```bash
+# 1. Smoke test the deterministic US GAAP verifier
+python3 scripts/verify_us_financials.py --input tests/sample_us_extracted.json --output /tmp/us_verify_pass.json
+
+# 2. Fetch SEC EDGAR XBRL + targeted footnotes (requires EDGAR_IDENTITY env var or --identity)
+uv run --python 3.12 --with edgartools python3 scripts/fetch_edgar.py --ticker AAPL --identity "YourName your@email.com"
+
+# 3. Fetch market data, peer multiples, and FRED 10Y Treasury yield ($0, no API keys)
+uv run --python 3.12 --with yfinance python3 scripts/fetch_us_market.py --ticker AAPL --peers MSFT,GOOGL,AMZN,META
+
+# 4. Run point-in-time (no look-ahead) quant factor backtest
+uv run --python 3.12 --with edgartools --with yfinance --with pandas --with numpy python3 scripts/backtest_pit.py --tickers AAPL,MSFT,GOOGL,META,AMZN --start 2021-01-01 --end 2025-12-31 --identity "YourName your@email.com"
+
+# 5. Deterministic number gate & report build
+python3 scripts/check_us_numbers.py --ticker AAPL
+python3 scripts/build_us_report.py --ticker AAPL
+```
+
+## Guardrails
+
+- Never perform mental math for ratios, scores, TTM rollups, WACC, or Reverse DCF — all numbers come from `scripts/verify_us_financials.py`.
+- Never commit API keys or personal emails; configure `EDGAR_IDENTITY="Name email@domain.com"` via environment variable.
+- Educational research only — not investment advice.

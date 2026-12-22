@@ -1,0 +1,18 @@
+{
+  "fetched_utc": "2026-03-01T00:00:00Z",
+  "macro": {
+    "risk_free_rate": 0.0425,
+    "risk_free_rate_pct": 4.25,
+    "as_of_date": "2026-02-28",
+    "source": "FRED DGS10 (fixture)"
+  },
+  "target": {
+    "ticker": "SAMPLE",
+    "short_name": "Sample US Tech Corp",
+    "price": 250.0,
+    "market_cap": 490000000000,
+    "enterprise_value": 470300000000,
+    "beta": 1.15
+  },
+  "peers": []
+}

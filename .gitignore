@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.DS_Store
+*.log
+*.tmp
+.env
+.env.*
+workspace/**/raw_sec_cache/
+output/*.pdf
