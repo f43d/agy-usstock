@@ -1,0 +1,5 @@
+upstream=f43d/antigravity-scaffold
+version=1.0.0
+ref=v1.0.0
+template=python
+instantiated=2026-12-22

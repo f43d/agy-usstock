@@ -52,3 +52,22 @@ python3 scripts/build_us_report.py --ticker AAPL
 - Never perform mental math for ratios, scores, TTM rollups, WACC, or Reverse DCF — all numbers come from `scripts/verify_us_financials.py`.
 - Never commit API keys or personal emails; configure `EDGAR_IDENTITY="Name email@domain.com"` via environment variable.
 - Educational research only — not investment advice.
+
+## Scaffold Provenance & Update Check
+
+Instantiated from `f43d/antigravity-scaffold`; pinned in `SCAFFOLD-VERSION`.
+Before changing `AGENTS.md`, `.agents/`, or `scripts/` — or whenever the user asks about scaffold updates — run `python3 scripts/sync_scaffold.py --check --root .` if it exists. Shared files are `.agents/agents/{planner,executor,reviewer}.md`, `.agents/skills/{bootstrap,call-it-a-day,new-project,resume,review-change}/`, `scripts/end-of-day.py`, `scripts/check_rules_sync.py`, `scripts/sync_scaffold.py`, and `CLAUDE.md`. Never overwrite `AGENTS.md` prose, `docs/`, `CHANGELOG.md`, `.github/`, or project code without explicit approval.
+
+## Interaction & Check-In Rules
+
+- **Proactive check-in**: Pause and state what you are about to do and why before any non-trivial change.
+- **Multiple-choice format**: Always present all options alongside `(Recommended — <brief reason>)` on the recommended option (plus `Type your own answer`).
+
+## Commits & PRs
+
+- Conventional commits: `<type>(<scope>): <summary>`.
+- Push to a feature branch and open a PR; run `/call-it-a-day` (`python3 scripts/end-of-day.py --markdown`) to snapshot session/decision/changelog updates before wrapping up.
+
+## When to Stop and Ask
+
+- Changing schema / deps / auth, contradicting a settled decision in `docs/DECISIONS.md`, or the same verification/audit check failing twice.
