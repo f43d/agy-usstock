@@ -4,8 +4,13 @@
 
 When the user says **"Analyze US stock <TICKER>"** / **"Analyze <US company>"** or invokes `/us-stock-analysis`:
 - Immediately launch the full Phase 0–5 SOP in `.agents/skills/us-stock-analysis/SKILL.md`.
-- Run Phase 0 environment self-check first (Python/`uv`, `EDGAR_IDENTITY`, `edgartools`/`yfinance` availability). If anything blocking is missing, report all missing items once before stopping.
+- Run Phase 0 environment self-check first (Python/`uv`, `EDGAR_IDENTITY`, `edgartools`/`yfinance`, Chromium + `Noto Sans CJK TC` for A4 PDF). If anything blocking is missing, report all missing items once before stopping.
 - Isolate every ticker's working files under `workspace/<TICKER>/`.
+- **Default Output Mode (Traditional Chinese / 繁體中文, `agy-zhangstock` v1.1 Standard)**: Unless the user explicitly requests English only, produce all 4 standard formats via `scripts/build_us_report.py --ticker <TICKER>` (backed by `scripts/build_us_pdf_report.py` + `assets/theme.css` + `assets/echarts.min.js`):
+  1. A4 機構級 PDF 報告 (`output/<TICKER>_<period>_us_zh_report.pdf`)
+  2. 自包含 HTML 報告（內嵌 ECharts SVG）(`output/<TICKER>_<period>_us_zh_report.html`)
+  3. NotebookLM 專用 Markdown (`output/<TICKER>_<公司>_<period>_<rating>_<score>分.md`)
+  4. 原始內容契約與圖表設定 (`workspace/<TICKER>/report_zh_v1.md` ｜ `workspace/<TICKER>/charts_zh_v1.json`)
 
 ## Six Non-Negotiable Iron Rules
 

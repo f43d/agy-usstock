@@ -8,4 +8,3 @@ __pycache__/
 .env
 .env.*
 workspace/**/raw_sec_cache/
-output/*.pdf

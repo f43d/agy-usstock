@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
 NUM_PATTERN = re.compile(
-    r"(?P<val>-?\d+(?:,\d{3})*(?:\.\d+)?)\s*(?P<unit>%|pp|x|B|M|billion|million)\b|\$(?P<dollar>-?\d+(?:,\d{3})*(?:\.\d+)?)\s*(?P<dunit>B|M|billion|million)?\b",
+    r"(?P<val>-?\d+(?:,\d{3})*(?:\.\d+)?)\s*(?P<unit>%|pp|x|B|M|billion|million|億美元|億|倍|天)\b|\b(?:US\$|\$)(?P<dollar>-?\d+(?:,\d{3})*(?:\.\d+)?)\s*(?P<dunit>B|M|billion|million)?\b",
     re.IGNORECASE,
 )
 
@@ -31,7 +31,13 @@ def flatten_numbers(obj: Any, prefix: str = "") -> List[Tuple[str, float]]:
         for i, v in enumerate(obj):
             items.extend(flatten_numbers(v, f"{prefix}[{i}]"))
     elif isinstance(obj, (int, float)) and not isinstance(obj, bool):
-        items.append((prefix, float(obj)))
+        fval = float(obj)
+        items.append((prefix, fval))
+        # Also expose 億美元 (USD 100M) scale for scale_usd_b / *_usd_b fields
+        if "usd_b" in prefix or "scale_usd_b" in prefix:
+            items.append((f"{prefix}[100M]", round(fval * 10.0, 2)))
+        elif "scale_usd_m" in prefix:
+            items.append((f"{prefix}[100M]", round(fval / 100.0, 2)))
     return items
 
 
@@ -48,11 +54,17 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Deterministic number verification gate for US equity reports")
     parser.add_argument("--ticker", required=True, help="Ticker symbol (e.g., AAPL)")
     parser.add_argument("--workspace", default=None, help="Workspace directory (default: workspace/<TICKER>)")
+    parser.add_argument("--md", default=None, help="Explicit markdown report path (default: report_zh_v1.md then report_v1.md)")
     args = parser.parse_args()
 
     ticker = args.ticker.upper().strip()
     ws = Path(args.workspace) if args.workspace else Path("workspace") / ticker
-    report_path = ws / "report_v1.md"
+    if args.md:
+        report_path = Path(args.md)
+    elif (ws / "report_zh_v1.md").exists():
+        report_path = ws / "report_zh_v1.md"
+    else:
+        report_path = ws / "report_v1.md"
     verified_path = ws / "verified_metrics.json"
     market_path = ws / "market_context.json"
 

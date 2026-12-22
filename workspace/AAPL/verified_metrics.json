@@ -1,0 +1,475 @@
+{
+  "meta": {
+    "ticker": "AAPL",
+    "company_name": "Apple Inc.",
+    "cik": "0000320193",
+    "market": "US",
+    "accounting_standard": "US GAAP",
+    "sector_module": "non_financial",
+    "currency": "USD",
+    "extracted_utc": "2026-12-22T15:12:01Z",
+    "filings": {
+      "latest_10k": {
+        "filing_date": "2026-11-03",
+        "accession_no": "0000320193-26-000026",
+        "report_date": "2026-09-26"
+      },
+      "latest_10q": {
+        "filing_date": "2026-07-31",
+        "accession_no": "0000320193-26-000020",
+        "report_date": "2026-06-27"
+      }
+    },
+    "recent_form4": [
+      {
+        "filing_date": "2026-12-17",
+        "accession_no": "0001140361-26-048649",
+        "reporting_owner": "Ben Borders",
+        "summary": "TransactionSummary(reporting_date='2026-12-15', issuer_name='Apple Inc.', issuer_ticker='AAPL', insider_name='Ben Borders', position='Principal Accounting Officer', form_type='4', remarks='', transactions=[TransactionActivity(transaction_type='sale', code='S', shares=114, value=37236.96, price_per_s"
+      },
+      {
+        "filing_date": "2026-12-17",
+        "accession_no": "0001140361-26-048647",
+        "reporting_owner": "Jennifer Newstead",
+        "summary": "TransactionSummary(reporting_date='2026-12-15', issuer_name='Apple Inc.', issuer_ticker='AAPL', insider_name='Jennifer Newstead', position='SVP, GC and Government Affairs', form_type='4', remarks='', transactions=[TransactionActivity(transaction_type='sale', code='S', shares=2398, value=797143.16, p"
+      },
+      {
+        "filing_date": "2026-12-10",
+        "accession_no": "0001140361-26-047716",
+        "reporting_owner": "Jennifer Newstead",
+        "summary": "TransactionSummary(reporting_date='2026-12-08', issuer_name='Apple Inc.', issuer_ticker='AAPL', insider_name='Jennifer Newstead', position='SVP, GC and Government Affairs', form_type='4', remarks='', transactions=[TransactionActivity(transaction_type='sale', code='S', shares=2398, value=840187.26, p"
+      },
+      {
+        "filing_date": "2026-12-03",
+        "accession_no": "0001140361-26-046868",
+        "reporting_owner": "Jennifer Newstead",
+        "summary": "TransactionSummary(reporting_date='2026-12-01', issuer_name='Apple Inc.', issuer_ticker='AAPL', insider_name='Jennifer Newstead', position='SVP, GC and Government Affairs', form_type='4', remarks='', transactions=[TransactionActivity(transaction_type='sale', code='S', shares=2398, value=841530.14, p"
+      },
+      {
+        "filing_date": "2026-11-30",
+        "accession_no": "0001140361-26-046128",
+        "reporting_owner": "Sabih Khan",
+        "summary": "TransactionSummary(reporting_date='2026-11-25', issuer_name='Apple Inc.', issuer_ticker='AAPL', insider_name='Sabih Khan', position='COO', form_type='4', remarks='', transactions=[TransactionActivity(transaction_type='sale', code='S', shares=55000, value=19215900.0, price_per_share=349.38, descripti"
+      },
+      {
+        "filing_date": "2026-11-25",
+        "accession_no": "0001140361-26-045775",
+        "reporting_owner": "Jennifer Newstead",
+        "summary": "TransactionSummary(reporting_date='2026-11-24', issuer_name='Apple Inc.', issuer_ticker='AAPL', insider_name='Jennifer Newstead', position='SVP, GC and Government Affairs', form_type='4', remarks='', transactions=[TransactionActivity(transaction_type='sale', code='S', shares=2398, value=833448.88, p"
+      },
+      {
+        "filing_date": "2026-11-19",
+        "accession_no": "0001140361-26-044952",
+        "reporting_owner": "Jennifer Newstead",
+        "summary": "TransactionSummary(reporting_date='2026-11-17', issuer_name='Apple Inc.', issuer_ticker='AAPL', insider_name='Jennifer Newstead', position='SVP, GC and Government Affairs', form_type='4', remarks='', transactions=[TransactionActivity(transaction_type='sale', code='S', shares=2398, value=845942.46, p"
+      },
+      {
+        "filing_date": "2026-11-18",
+        "accession_no": "0001140361-26-044773",
+        "reporting_owner": "Arthur D Levinson",
+        "summary": "TransactionSummary(reporting_date='2026-11-16', issuer_name='Apple Inc.', issuer_ticker='AAPL', insider_name='Arthur D Levinson', position='Director', form_type='4', remarks='', transactions=[TransactionActivity(transaction_type='sale', code='S', shares=36792, value=12960349.92, price_per_share=352."
+      },
+      {
+        "filing_date": "2026-11-12",
+        "accession_no": "0001140361-26-043484",
+        "reporting_owner": "Jennifer Newstead",
+        "summary": "TransactionSummary(reporting_date='2026-11-10', issuer_name='Apple Inc.', issuer_ticker='AAPL', insider_name='Jennifer Newstead', position='SVP, GC and Government Affairs', form_type='4', remarks='', transactions=[TransactionActivity(transaction_type='sale', code='S', shares=2399, value=842912.64, p"
+      },
+      {
+        "filing_date": "2026-11-05",
+        "accession_no": "0001140361-26-042149",
+        "reporting_owner": "Jennifer Newstead",
+        "summary": "TransactionSummary(reporting_date='2026-11-03', issuer_name='Apple Inc.', issuer_ticker='AAPL', insider_name='Jennifer Newstead', position='SVP, GC and Government Affairs', form_type='4', remarks='', transactions=[TransactionActivity(transaction_type='sale', code='S', shares=2399, value=781474.25, p"
+      }
+    ]
+  },
+  "identity_gate": {
+    "overall_status": "PASS",
+    "by_period": {
+      "FY2023": [
+        {
+          "check": "Balance Sheet Identity (Assets == Liabilities + Equity)",
+          "diff_usd": 0.0,
+          "tolerance_usd": 352583000.0,
+          "status": "PASS"
+        },
+        {
+          "check": "Cash Flow Reconciliation (OCF + ICF + Financing + FX == Delta Cash)",
+          "diff_usd": 0.0,
+          "tolerance_usd": 352583000.0,
+          "status": "PASS"
+        }
+      ],
+      "FY2024": [
+        {
+          "check": "Balance Sheet Identity (Assets == Liabilities + Equity)",
+          "diff_usd": 0.0,
+          "tolerance_usd": 364980000.0,
+          "status": "PASS"
+        },
+        {
+          "check": "Cash Flow Reconciliation (OCF + ICF + Financing + FX == Delta Cash)",
+          "diff_usd": 0.0,
+          "tolerance_usd": 364980000.0,
+          "status": "PASS"
+        }
+      ],
+      "FY2025": [
+        {
+          "check": "Balance Sheet Identity (Assets == Liabilities + Equity)",
+          "diff_usd": 0.0,
+          "tolerance_usd": 359241000.0,
+          "status": "PASS"
+        },
+        {
+          "check": "Cash Flow Reconciliation (OCF + ICF + Financing + FX == Delta Cash)",
+          "diff_usd": 0.0,
+          "tolerance_usd": 359241000.0,
+          "status": "PASS"
+        }
+      ],
+      "FY2026": [
+        {
+          "check": "Balance Sheet Identity (Assets == Liabilities + Equity)",
+          "diff_usd": 0.0,
+          "tolerance_usd": 404548000.0,
+          "status": "PASS"
+        },
+        {
+          "check": "Cash Flow Reconciliation (OCF + ICF + Financing + FX == Delta Cash)",
+          "diff_usd": 0.0,
+          "tolerance_usd": 404548000.0,
+          "status": "PASS"
+        }
+      ]
+    }
+  },
+  "latest_yoy_growth": {
+    "revenue_yoy_pct": 15.06,
+    "operating_income_yoy_pct": 18.8,
+    "net_income_yoy_pct": 18.0,
+    "ocf_yoy_pct": 30.15,
+    "fcf_ex_sbc_yoy_pct": 42.33,
+    "diluted_shares_yoy_pct": -1.9
+  },
+  "empirical_scores": {
+    "piotroski_f_score": {
+      "score": 9,
+      "max_score": 9,
+      "band": "Strong (7-9)",
+      "signals": {
+        "F1_positive_roa": 1,
+        "F2_positive_ocf": 1,
+        "F3_roa_improving": 1,
+        "F4_accrual_quality_ocf_gt_ni": 1,
+        "F5_lower_leverage": 1,
+        "F6_higher_current_ratio": 1,
+        "F7_no_share_dilution": 1,
+        "F8_higher_gross_margin": 1,
+        "F9_higher_asset_turnover": 1
+      }
+    },
+    "beneish_m_score": {
+      "m_score": -2.53,
+      "threshold": -1.78,
+      "flag": "NORMAL",
+      "components": {
+        "DSRI": 0.957,
+        "GMI": 0.961,
+        "AQI": 0.982,
+        "SGI": 1.151,
+        "DEPI": 0.928,
+        "SGAI": 0.938,
+        "LVGI": 0.91,
+        "TATA": -0.0319
+      }
+    },
+    "sloan_accruals_pct": -3.38,
+    "sloan_accruals_flag": "NORMAL",
+    "roiic_pct": 103.89
+  },
+  "valuation_and_reverse_dcf": {
+    "price_usd": 343.07,
+    "market_cap_usd_b": 4985.556,
+    "enterprise_value_usd_b": 5007.909,
+    "risk_free_rate_10y_pct": 4.25,
+    "beta_used": 1.07,
+    "cost_of_equity_pct": 9.61,
+    "after_tax_cost_of_debt_pct": 4.77,
+    "wacc_pct": 9.52,
+    "roic_minus_wacc_spread_pp": 78.89,
+    "multiples": {
+      "ev_to_ebit_x": 31.68,
+      "ev_to_ebitda_x": 29.2,
+      "ev_to_fcf_reported_x": 36.81,
+      "ev_to_fcf_ex_sbc_x": 40.96,
+      "fcf_reported_yield_pct": 2.73,
+      "fcf_ex_sbc_yield_pct": 2.45,
+      "fcf_ex_sbc_yield_vs_10y_pp": -1.8
+    },
+    "reverse_dcf": {
+      "horizon_years": 5,
+      "terminal_growth_pct": 2.5,
+      "implied_5y_cagr_reported_fcf_pct": 25.7,
+      "implied_5y_cagr_fcf_ex_sbc_pct": 28.63
+    }
+  },
+  "periods": [
+    {
+      "period_id": "FY2023",
+      "period_end": "2023-09-30",
+      "filing_date": "2023-11-03",
+      "scale_usd_m": {
+        "revenue": 383285.0,
+        "gross_profit": 169148.0,
+        "operating_income": 114301.0,
+        "ebitda": 125820.0,
+        "net_income": 96995.0,
+        "ocf": 110543.0,
+        "capex": 10959.0,
+        "sbc": 10833.0,
+        "fcf_reported": 99584.0,
+        "fcf_ex_sbc": 88751.0,
+        "buybacks": 77550.0,
+        "dividends_paid": 15025.0,
+        "total_cash_and_st_inv": 61555.0,
+        "total_debt_incl_lease": 122906.0,
+        "net_debt": 61351.0,
+        "total_assets": 352583.0,
+        "total_equity": 62146.0,
+        "invested_capital": 123497.0,
+        "nopat": 97476.84
+      },
+      "scale_usd_b": {
+        "revenue": 383.285,
+        "operating_income": 114.301,
+        "net_income": 96.995,
+        "ocf": 110.543,
+        "fcf_reported": 99.584,
+        "fcf_ex_sbc": 88.751,
+        "net_debt": 61.351
+      },
+      "margins_and_quality_pct": {
+        "gross_margin_pct": 44.13,
+        "operating_margin_pct": 29.82,
+        "net_margin_pct": 25.31,
+        "rd_pct_of_rev": 7.8,
+        "sga_pct_of_rev": 6.5,
+        "effective_tax_rate_pct": 14.72,
+        "fcf_reported_margin_pct": 25.98,
+        "fcf_ex_sbc_margin_pct": 23.16,
+        "sbc_pct_of_rev": 2.83,
+        "sbc_pct_of_ocf": 9.8,
+        "sbc_ocf_red_flag": false,
+        "fcf_ex_sbc_conversion_pct": 91.5,
+        "gross_profitability_novy_marx_pct": 47.97,
+        "roic_pct": 78.93,
+        "goodwill_intang_pct_assets": 0.0
+      },
+      "leverage_and_efficiency": {
+        "current_ratio": 0.99,
+        "net_debt_to_ebitda": 0.49,
+        "interest_coverage_x": 29.06,
+        "capex_to_da_x": 0.95,
+        "negative_equity_flag": false,
+        "dso_days": 28.1,
+        "dio_days": 10.8,
+        "dpo_days": 106.7,
+        "cash_conversion_cycle_days": -67.8,
+        "diluted_shares_m": 15812.55
+      }
+    },
+    {
+      "period_id": "FY2024",
+      "period_end": "2024-09-28",
+      "filing_date": "2024-11-01",
+      "scale_usd_m": {
+        "revenue": 391035.0,
+        "gross_profit": 180683.0,
+        "operating_income": 123216.0,
+        "ebitda": 134661.0,
+        "net_income": 93736.0,
+        "ocf": 118254.0,
+        "capex": 9447.0,
+        "sbc": 11688.0,
+        "fcf_reported": 108807.0,
+        "fcf_ex_sbc": 97119.0,
+        "buybacks": 94949.0,
+        "dividends_paid": 15234.0,
+        "total_cash_and_st_inv": 65171.0,
+        "total_debt_incl_lease": 118163.0,
+        "net_debt": 52992.0,
+        "total_assets": 364980.0,
+        "total_equity": 56950.0,
+        "invested_capital": 109942.0,
+        "nopat": 93531.81
+      },
+      "scale_usd_b": {
+        "revenue": 391.035,
+        "operating_income": 123.216,
+        "net_income": 93.736,
+        "ocf": 118.254,
+        "fcf_reported": 108.807,
+        "fcf_ex_sbc": 97.119,
+        "net_debt": 52.992
+      },
+      "margins_and_quality_pct": {
+        "gross_margin_pct": 46.21,
+        "operating_margin_pct": 31.51,
+        "net_margin_pct": 23.97,
+        "rd_pct_of_rev": 8.02,
+        "sga_pct_of_rev": 6.67,
+        "effective_tax_rate_pct": 24.09,
+        "fcf_reported_margin_pct": 27.83,
+        "fcf_ex_sbc_margin_pct": 24.84,
+        "sbc_pct_of_rev": 2.99,
+        "sbc_pct_of_ocf": 9.88,
+        "sbc_ocf_red_flag": false,
+        "fcf_ex_sbc_conversion_pct": 103.61,
+        "gross_profitability_novy_marx_pct": 49.5,
+        "roic_pct": 85.07,
+        "goodwill_intang_pct_assets": 0.0
+      },
+      "leverage_and_efficiency": {
+        "current_ratio": 0.87,
+        "net_debt_to_ebitda": 0.39,
+        "interest_coverage_x": null,
+        "capex_to_da_x": 0.83,
+        "negative_equity_flag": false,
+        "dso_days": 31.2,
+        "dio_days": 12.6,
+        "dpo_days": 119.7,
+        "cash_conversion_cycle_days": -75.9,
+        "diluted_shares_m": 15408.09
+      }
+    },
+    {
+      "period_id": "FY2025",
+      "period_end": "2025-09-27",
+      "filing_date": "2025-10-31",
+      "scale_usd_m": {
+        "revenue": 416161.0,
+        "gross_profit": 195201.0,
+        "operating_income": 133050.0,
+        "ebitda": 144748.0,
+        "net_income": 112010.0,
+        "ocf": 111482.0,
+        "capex": 12715.0,
+        "sbc": 12863.0,
+        "fcf_reported": 98767.0,
+        "fcf_ex_sbc": 85904.0,
+        "buybacks": 90711.0,
+        "dividends_paid": 15421.0,
+        "total_cash_and_st_inv": 54697.0,
+        "total_debt_incl_lease": 111147.0,
+        "net_debt": 56450.0,
+        "total_assets": 359241.0,
+        "total_equity": 73733.0,
+        "invested_capital": 130183.0,
+        "nopat": 112280.89
+      },
+      "scale_usd_b": {
+        "revenue": 416.161,
+        "operating_income": 133.05,
+        "net_income": 112.01,
+        "ocf": 111.482,
+        "fcf_reported": 98.767,
+        "fcf_ex_sbc": 85.904,
+        "net_debt": 56.45
+      },
+      "margins_and_quality_pct": {
+        "gross_margin_pct": 46.91,
+        "operating_margin_pct": 31.97,
+        "net_margin_pct": 26.92,
+        "rd_pct_of_rev": 8.3,
+        "sga_pct_of_rev": 6.63,
+        "effective_tax_rate_pct": 15.61,
+        "fcf_reported_margin_pct": 23.73,
+        "fcf_ex_sbc_margin_pct": 20.64,
+        "sbc_pct_of_rev": 3.09,
+        "sbc_pct_of_ocf": 11.54,
+        "sbc_ocf_red_flag": false,
+        "fcf_ex_sbc_conversion_pct": 76.69,
+        "gross_profitability_novy_marx_pct": 54.34,
+        "roic_pct": 86.25,
+        "goodwill_intang_pct_assets": 3.7
+      },
+      "leverage_and_efficiency": {
+        "current_ratio": 0.89,
+        "net_debt_to_ebitda": 0.39,
+        "interest_coverage_x": null,
+        "capex_to_da_x": 1.09,
+        "negative_equity_flag": false,
+        "dso_days": 34.9,
+        "dio_days": 9.4,
+        "dpo_days": 115.4,
+        "cash_conversion_cycle_days": -71.1,
+        "diluted_shares_m": 15004.7
+      }
+    },
+    {
+      "period_id": "FY2026",
+      "period_end": "2026-09-26",
+      "filing_date": "2026-11-03",
+      "scale_usd_m": {
+        "revenue": 478834.0,
+        "gross_profit": 233602.0,
+        "operating_income": 158063.0,
+        "ebitda": 171486.0,
+        "net_income": 132175.0,
+        "ocf": 145097.0,
+        "capex": 9041.0,
+        "sbc": 13789.0,
+        "fcf_reported": 136056.0,
+        "fcf_ex_sbc": 122267.0,
+        "buybacks": 86390.0,
+        "dividends_paid": 15721.0,
+        "total_cash_and_st_inv": 56722.0,
+        "total_debt_incl_lease": 93023.0,
+        "net_debt": 36301.0,
+        "total_assets": 404548.0,
+        "total_equity": 112093.0,
+        "invested_capital": 148394.0,
+        "nopat": 131200.52
+      },
+      "scale_usd_b": {
+        "revenue": 478.834,
+        "operating_income": 158.063,
+        "net_income": 132.175,
+        "ocf": 145.097,
+        "fcf_reported": 136.056,
+        "fcf_ex_sbc": 122.267,
+        "net_debt": 36.301
+      },
+      "margins_and_quality_pct": {
+        "gross_margin_pct": 48.79,
+        "operating_margin_pct": 33.01,
+        "net_margin_pct": 27.6,
+        "rd_pct_of_rev": 9.56,
+        "sga_pct_of_rev": 6.22,
+        "effective_tax_rate_pct": 16.99,
+        "fcf_reported_margin_pct": 28.41,
+        "fcf_ex_sbc_margin_pct": 25.53,
+        "sbc_pct_of_rev": 2.88,
+        "sbc_pct_of_ocf": 9.5,
+        "sbc_ocf_red_flag": false,
+        "fcf_ex_sbc_conversion_pct": 92.5,
+        "gross_profitability_novy_marx_pct": 57.74,
+        "roic_pct": 88.41,
+        "goodwill_intang_pct_assets": 6.35
+      },
+      "leverage_and_efficiency": {
+        "current_ratio": 1.02,
+        "net_debt_to_ebitda": 0.21,
+        "interest_coverage_x": null,
+        "capex_to_da_x": 0.67,
+        "negative_equity_flag": false,
+        "dso_days": 33.4,
+        "dio_days": 21.6,
+        "dpo_days": 122.4,
+        "cash_conversion_cycle_days": -67.4,
+        "diluted_shares_m": 14720.31
+      }
+    }
+  ]
+}
