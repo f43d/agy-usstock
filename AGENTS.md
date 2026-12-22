@@ -9,7 +9,7 @@ Simply say: **"Analyze US stock AAPL"** (or any US ticker / company name, or `/u
 ## Repository Structure
 
 - `.agents/rules/us-iron-rules.md` — Six non-negotiable US forensic & deterministic math rules
-- `.agents/skills/us-stock-analysis/` — Main skill SOP, deterministic Python scripts (`scripts/`), sector routing & report blueprints (`references/`), and clean self-contained HTML styling (`assets/`)
+- `.agents/skills/us-stock-analysis/` — Main skill SOP, deterministic Python scripts (`scripts/`), sector routing, report blueprint & v1.1 style standard (`references/us-style-standard.md`, ported from `f43d/agy-zhangstock`), and offline `theme.css` + `echarts.min.js` (`assets/`)
 - `.agents/agents/` — 4 specialized subagents:
   - `us-extractor` (`flash`): SEC EDGAR XBRL & targeted footnote extraction (`fetch_edgar.py`) + deterministic verification (`verify_us_financials.py`)
   - `us-forensic` (`pro`): US GAAP forensic audit (GAAP vs. Non-GAAP bridge, SBC dilution, capital allocation, off-balance-sheet leases/debt, Form 4 insider activity, sector-specific KPIs)
@@ -18,8 +18,12 @@ Simply say: **"Analyze US stock AAPL"** (or any US ticker / company name, or `/u
 - `scripts/` → `.agents/skills/us-stock-analysis/scripts/` (relative symlink, single source of truth)
 - `models.yaml` — Lead analyst & subagent model routing
 - `companies/<TICKER>/` — Per-ticker `stance.md` thesis tracker
-- `workspace/<TICKER>/` — Per-ticker isolated forensic working files (JSON, markdown extracts, audit logs)
-- `output/` — Final deliverables (Markdown, self-contained HTML)
+- `workspace/<TICKER>/` — Per-ticker isolated forensic working files (JSON, markdown extracts, audit logs, plus default content contract `report_zh_v1.md` & `charts_zh_v1.json`)
+- `output/` — Default Traditional Chinese 4-format deliverables (based on `f43d/agy-zhangstock` v1.1 style standard):
+  1. A4 機構級 PDF 報告 (`output/<TICKER>_<period>_us_zh_report.pdf`)
+  2. 自包含 HTML 報告（內嵌 ECharts SVG）(`output/<TICKER>_<period>_us_zh_report.html`)
+  3. NotebookLM 專用 Markdown (`output/<TICKER>_<公司>_<period>_<rating>_<score>分.md`)
+  4. 原始內容契約與圖表設定 (`workspace/<TICKER>/report_zh_v1.md` ｜ `workspace/<TICKER>/charts_zh_v1.json`)
 - `tests/` — Deterministic smoke test fixtures
 
 ## Common Commands
@@ -37,9 +41,10 @@ uv run --python 3.12 --with yfinance python3 scripts/fetch_us_market.py --ticker
 # 4. Run point-in-time (no look-ahead) quant factor backtest
 uv run --python 3.12 --with edgartools --with yfinance --with pandas --with numpy python3 scripts/backtest_pit.py --tickers AAPL,MSFT,GOOGL,META,AMZN --start 2021-01-01 --end 2025-12-31 --identity "YourName your@email.com"
 
-# 5. Deterministic number gate & report build
+# 5. Deterministic number gate & default Traditional Chinese 4-format report build (PDF + HTML + NotebookLM MD)
 python3 scripts/check_us_numbers.py --ticker AAPL
 python3 scripts/build_us_report.py --ticker AAPL
+# (Direct PDF builder alias: python3 scripts/build_us_pdf_report.py --ticker AAPL; legacy English HTML: --legacy-en)
 ```
 
 ## Guardrails

@@ -1,0 +1,286 @@
+/* ============================================================================
+   zhang-theme.css  ·  張氏法證財務分析 · 統一報告樣式（v1.0）
+   ----------------------------------------------------------------------------
+   唯一權威樣式表。所有報告必須透過 scripts/build_report.py 套用本檔；
+   禁止在報告 HTML 內另寫 <style>。要改風格，改這裡，不要改個別報告。
+   設計原則：機構研究報告的低彩度、高資訊密度、可列印。
+   ========================================================================== */
+
+/* ---------- 1. 設計令牌（Design Tokens）---------- */
+:root{
+  /* 文字 */
+  --ink:      #111827;   /* H1 / 大標 */
+  --ink-2:    #1F2937;   /* 正文 */
+  --muted:    #6B7280;   /* 次要說明、來源 */
+  --brand:    #174EA6;   /* 章節標題、眉標（藍 800，同屬藍色家族） */
+  --accent:   #1A73E8;   /* 強調、連結、資料主色（藍 600） */
+  /* 語義 */
+  --pos:      #1E8E3E;
+  --warn:     #B45309;
+  --neg:      #D93025;
+  --cyan:     #12B5CB;
+  --orange:   #FA903E;
+  /* 線與底 */
+  --rule:     #E5E7EB;   /* 主要分隔線 */
+  --hair:     #F1F3F5;   /* 表格內髮絲線 */
+  --tint:     #F7F9FC;   /* 中性底色（圖卡、表頭） */
+  --tint-warn:#FDF8F1;   /* 「本章一句話」 */
+  --tint-pos: #EEF7F1;
+  --tint-neg: #FDF2F1;
+  /* 字階（pt，A4 列印） */
+  --fs-h1:17; --fs-sub:9;   --fs-h2:12.5; --fs-eyebrow:8;
+  --fs-h3:10.5; --fs-body:9.4; --fs-table:8.2; --fs-cap:8.2;
+  --fs-kpi-l:8; --fs-kpi-v:15;
+  --lh-body:1.55; --lh-table:1.4;
+  /* 間距節奏（mm） */
+  --s1:1.2mm; --s2:2.2mm; --s3:3.2mm; --s4:4.5mm; --s5:7mm;
+  /* 版面 */
+  --page-w:190mm;
+  --font: 'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+  --mono: 'DejaVu Sans Mono', ui-monospace, monospace;
+}
+
+/* ---------- 2. 版面 ---------- */
+@page { size:A4; margin:13mm 11mm 12mm 11mm; }
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:#fff; color:var(--ink-2);
+  font-family:var(--font); font-size:calc(var(--fs-body)*1pt);
+  line-height:var(--lh-body);
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+}
+.page{max-width:var(--page-w); margin:0 auto; padding:var(--s3) 0 var(--s5)}
+.inner{padding:0}
+
+/* ---------- 3. 標題層級 ---------- */
+h1{
+  font-size:calc(var(--fs-h1)*1pt); line-height:1.24; font-weight:700;
+  color:var(--ink); margin:0 0 var(--s2); letter-spacing:-.2px; text-wrap:balance;
+}
+h2{
+  font-size:calc(var(--fs-h2)*1pt); line-height:1.3; font-weight:700; color:var(--ink);
+  margin:var(--s5) 0 var(--s2); padding:0; border:0; break-after:avoid; break-inside:avoid;
+}
+h2 .no, h2 .eyebrow{          /* 「第 N 章」眉標 */
+  display:block; font-size:calc(var(--fs-eyebrow)*1pt); font-weight:700;
+  letter-spacing:.10em; color:var(--brand); margin-bottom:.8mm;
+}
+h3{
+  font-size:calc(var(--fs-h3)*1pt); line-height:1.38; font-weight:700; color:var(--brand);
+  margin:var(--s4) 0 var(--s1); break-after:avoid;
+}
+h4{
+  font-size:calc(var(--fs-body)*1pt); font-weight:700; color:var(--ink);
+  margin:var(--s3) 0 var(--s1); break-after:avoid;
+}
+p{margin:0 0 var(--s2); text-align:justify; orphans:2; widows:2}
+strong,b{color:var(--ink); font-weight:700}
+a{color:var(--accent); text-decoration:none}
+hr{border:0; border-top:1px solid var(--rule); margin:var(--s4) 0}
+ul,ol{margin:0 0 var(--s2); padding-left:5mm}
+li{margin-bottom:.6mm}
+code{font-family:var(--mono); font-size:.88em; background:var(--hair);
+     padding:.3mm 1mm; border-radius:2px}
+pre.code{font-family:var(--mono); font-size:7.9pt; line-height:1.5; background:var(--tint);
+         border:1px solid var(--rule); border-left:2.5pt solid var(--brand);
+         padding:var(--s2) var(--s3); border-radius:2px; overflow:auto; break-inside:avoid}
+
+/* ---------- 4. Hero（首頁摘要區）---------- */
+.hero{
+  background:#fff; border:1px solid var(--rule); border-top:3pt solid var(--brand);
+  border-radius:3px; padding:var(--s4) var(--s4) var(--s3); margin:0 0 var(--s4);
+}
+.hero h1{margin-bottom:var(--s1)}
+.hero .meta{font-size:calc(var(--fs-sub)*1pt); color:var(--muted); line-height:1.5}
+.hero .verdict-line{margin:var(--s3) 0 0; display:flex; flex-wrap:wrap; gap:2mm; align-items:center}
+.hero .conclusion{
+  margin:var(--s3) 0 0; font-size:calc((var(--fs-body) + 0.6)*1pt);
+  font-weight:700; color:var(--ink); line-height:1.45;
+}
+
+/* 評級徽章：唯一允許出現的「大色塊」 */
+.rating{
+  display:inline-block; font-size:calc((var(--fs-body)+.6)*1pt); font-weight:700;
+  color:#fff; background:var(--brand); padding:1mm 3mm; border-radius:2px;
+}
+.rating.lv-strong-buy{background:var(--pos)}
+.rating.lv-buy{background:#2E7D32}
+.rating.lv-hold{background:var(--brand)}
+.rating.lv-reduce{background:var(--warn)}
+.rating.lv-sell{background:var(--neg)}
+.score{font-size:calc((var(--fs-body)+.6)*1pt); font-weight:700; color:var(--neg)}
+.score.ok{color:var(--pos)}
+.score.mid{color:var(--warn)}
+
+/* 標籤（chips）：僅用於「元資料」與「檢核結果」，不濫用 */
+.chip{
+  display:inline-block; font-size:calc((var(--fs-cap)-.2)*1pt); line-height:1.7;
+  padding:0 2mm; border:1px solid var(--rule); border-radius:2px;
+  color:var(--muted); background:#fff; margin:0 1mm 1mm 0;
+}
+.chip.g{border-color:#C6E4CF; background:var(--tint-pos); color:var(--pos)}
+.chip.o{border-color:#F2D3B3; background:var(--tint-warn); color:var(--warn)}
+.chip.r{border-color:#F0C6C1; background:var(--tint-neg); color:var(--neg)}
+.chip.gr{border-color:var(--rule); background:var(--hair); color:var(--muted)}
+
+/* ---------- 5. 提示框（Callout）：四種語義，不得新增 ---------- */
+.callout{
+  border-left:3pt solid var(--brand); background:var(--tint);
+  padding:var(--s2) var(--s3); margin:var(--s3) 0; border-radius:0 2px 2px 0;
+}
+.callout > .hd{
+  font-size:calc(var(--fs-eyebrow)*1pt); font-weight:700; letter-spacing:.06em;
+  color:var(--brand); margin-bottom:.8mm;
+}
+.callout p:last-child{margin-bottom:0}
+
+/* 決策框（五級建議＋三要素） */
+.verdict-box{
+  border-left:3pt solid var(--brand); background:var(--tint);
+  padding:var(--s3); margin:var(--s3) 0; border-radius:0 2px 2px 0;
+}
+.verdict-box > b:first-child{font-size:calc((var(--fs-body)+1.2)*1pt); color:var(--ink)}
+.verdict-box br{line-height:1.7}
+
+/* 本章一句話（黃框，全報告唯一暖色） */
+.tldr{
+  border-left:3pt solid var(--orange); background:var(--tint-warn);
+  padding:var(--s2) var(--s3); margin:var(--s2) 0 var(--s3);
+  font-size:calc(var(--fs-body)*1pt); color:var(--ink-2); border-radius:0 2px 2px 0;
+}
+.tldr b{color:var(--warn)}
+
+/* 注意／風險 */
+.callout.warn{border-left-color:var(--warn); background:var(--tint-warn)}
+.callout.neg{border-left-color:var(--neg); background:var(--tint-neg)}
+.callout.pos{border-left-color:var(--pos); background:var(--tint-pos)}
+
+/* ---------- 6. KPI 卡（固定 6 格，3×2）---------- */
+.kpi-grid{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s2);
+  margin:var(--s3) 0 var(--s4);
+}
+.kpi{
+  border:1px solid var(--rule); border-radius:2px; padding:var(--s2) var(--s2) var(--s1);
+  background:#fff; break-inside:avoid;
+}
+.kpi .l{font-size:calc(var(--fs-kpi-l)*1pt); color:var(--muted); line-height:1.35; min-height:7.5mm}
+.kpi .v{font-size:calc(var(--fs-kpi-v)*1pt); font-weight:700; line-height:1.15; color:var(--ink); margin:.8mm 0}
+.kpi .n{font-size:calc((var(--fs-cap)-.4)*1pt); color:var(--muted); line-height:1.45}
+.kpi.pos .v{color:var(--pos)} .kpi.warn .v{color:var(--warn)} .kpi.neg .v{color:var(--neg)}
+
+/* ---------- 7. 圖表卡（固定結構：標題 → 圖 → 圖說 → 來源）---------- */
+figure.fig{
+  border:1px solid var(--rule); border-radius:2px; background:#fff;
+  padding:var(--s2) var(--s3) var(--s1); margin:var(--s3) 0 var(--s4);
+  break-inside:avoid;
+}
+.figtitle{
+  font-size:calc((var(--fs-body)-.2)*1pt); font-weight:700; color:var(--ink);
+  margin-bottom:var(--s1); line-height:1.4;
+}
+.chart{width:100%}
+.whathis{
+  background:var(--tint); border-left:2pt solid var(--accent);
+  padding:var(--s1) var(--s2); margin:var(--s1) 0 .5mm;
+  font-size:calc((var(--fs-cap)+.2)*1pt); color:var(--ink-2); line-height:1.5;
+}
+.whathis b{color:var(--brand)}
+figcaption,.source{
+  font-size:calc((var(--fs-cap)-.2)*1pt); color:var(--muted); line-height:1.45;
+  margin-top:.8mm;
+}
+
+/* ---------- 8. 資訊卡（紅線體檢等，固定 3 欄）---------- */
+.cards{display:grid; grid-template-columns:repeat(3,1fr); gap:var(--s2); margin:var(--s2) 0 var(--s3)}
+.card{border:1px solid var(--rule); border-radius:2px; padding:var(--s2); background:#fff; break-inside:avoid}
+.card .k{font-size:calc((var(--fs-cap)-.2)*1pt); color:var(--muted); line-height:1.4; min-height:7mm}
+.card .v{font-size:calc((var(--fs-kpi-v)-1)*1pt); font-weight:700; margin:.8mm 0; color:var(--ink)}
+.card .n{font-size:calc((var(--fs-cap)-.6)*1pt); color:var(--muted); line-height:1.45}
+.card.pos .v{color:var(--pos)} .card.warn .v{color:var(--warn)} .card.neg .v{color:var(--neg)}
+/* 狀態以「左側方塊」表示，不用整條色邊（降低視覺噪音） */
+.card::before{content:""; display:block; width:2.2mm; height:2.2mm; border-radius:1px;
+              background:var(--rule); margin-bottom:1.4mm}
+.card.pos::before{background:var(--pos)} .card.warn::before{background:var(--orange)}
+.card.neg::before{background:var(--neg)} .card.info::before{background:var(--accent)}
+
+/* ---------- 9. 表格（細線，無滿格）---------- */
+table{
+  width:100%; border-collapse:collapse; margin:var(--s2) 0 var(--s3);
+  font-size:calc(var(--fs-table)*1pt); line-height:var(--lh-table); break-inside:avoid;
+}
+thead th{
+  background:var(--tint); color:var(--brand); font-weight:700; text-align:left;
+  padding:1.2mm 1.5mm; border:0; border-bottom:1.2pt solid var(--rule);
+}
+tbody td{padding:1.1mm 1.5mm; border:0; border-bottom:.5pt solid var(--hair); vertical-align:top}
+tbody tr:last-child td{border-bottom:1pt solid var(--rule)}
+td.num,th.num{text-align:right; font-variant-numeric:tabular-nums}
+td.neg{color:var(--neg); font-weight:700}
+td.pos{color:var(--pos); font-weight:700}
+table caption{caption-side:top; text-align:left; font-size:calc((var(--fs-cap)-.2)*1pt);
+             color:var(--muted); padding-bottom:.8mm}
+
+/* ---------- 10. 名詞速查（定義清單）---------- */
+.terms{margin:var(--s2) 0 var(--s4); border-top:1pt solid var(--rule)}
+.terms .row{display:grid; grid-template-columns:38mm 1fr; gap:var(--s2);
+           padding:1.1mm 0; border-bottom:.5pt solid var(--hair)}
+.terms .row dt{font-weight:700; color:var(--ink); margin:0; font-size:calc(var(--fs-table)*1pt)}
+.terms .row dd{margin:0; color:var(--ink-2); font-size:calc(var(--fs-table)*1pt)}
+
+/* ---------- 11. 附錄（可折疊）---------- */
+details.appendix{margin-top:var(--s5); border-top:2pt solid var(--rule); padding-top:var(--s2)}
+details.appendix > summary{
+  cursor:pointer; font-weight:700; color:var(--brand);
+  font-size:calc((var(--fs-body)+.4)*1pt); padding:var(--s1) 0; list-style:none;
+}
+details.appendix > summary::-webkit-details-marker{display:none}
+details.appendix > summary::before{content:"▸ "; color:var(--accent)}
+details.appendix[open] > summary::before{content:"▾ "}
+
+/* ---------- 12. 列印與分頁紀律 ---------- */
+@media print{
+  body{font-size:calc((var(--fs-body)-.25)*1pt)}
+  .hero,.kpi,.card,figure.fig,table,pre.code,.terms .row{break-inside:avoid}
+  /* 只有「矮於約 1/3 頁」的塊才允許不可分割；其餘交給瀏覽器自然斷行 */
+  .long, .avoid-off{break-inside:auto}
+  h2,h3,h4{break-after:avoid}
+  details.appendix[open] > summary{display:none}
+  a{color:inherit}
+}
+@media screen{
+  body{background:#EEF1F5; padding:8mm 0}
+  .page{background:#fff; box-shadow:0 1px 14px rgba(17,24,39,.14); padding:12mm 11mm}
+}
+
+/* ============================================================================
+   13. 兼容層（Legacy Compat）
+   ----------------------------------------------------------------------------
+   用於「改造舊報告」：把舊版 HTML 的 class 換算成本標準，只需替換 <style>，
+   不必重寫內容。舊版 00005/00992 曾用過下列 class：
+   ========================================================================== */
+.page > .hero{}            /* 舊 hero 已是 block，僅承襲新樣式 */
+.big{                       /* 舊版「一句話結論」 */
+  font-size:calc((var(--fs-body)+.8)*1pt); font-weight:700; color:var(--ink);
+  line-height:1.45; margin:var(--s3) 0 0;
+}
+.sec{                       /* 舊版章節標題 = 新 h2 */
+  font-size:calc(var(--fs-h2)*1pt) !important; color:var(--ink) !important;
+  font-weight:700; margin:var(--s5) 0 var(--s2) !important; border:0 !important;
+  padding:0 !important; break-after:avoid;
+}
+.sec .no{font-size:calc(var(--fs-eyebrow)*1pt); letter-spacing:.10em; color:var(--brand);
+         display:block; margin-bottom:.8mm}
+section.ch{break-inside:auto}
+.tldr{}                     /* 已與新 .tldr 同名 */
+.figtitle{}                 /* 已同名 */
+.whathis{}                  /* 已同名 */
+.note{font-size:calc((var(--fs-cap)-.2)*1pt); color:var(--muted); line-height:1.45}
+.kpi .l,.kpi .v,.kpi .n{}   /* 已同名 */
+.verdict-box{}              /* 已同名 */
+.chip{}                     /* 已同名 */
+.disclaimer{border-top:1pt solid var(--rule); margin-top:var(--s4); padding-top:var(--s2);
+            font-size:calc((var(--fs-cap)-.2)*1pt); color:var(--muted)}
+.num{font-variant-numeric:tabular-nums}

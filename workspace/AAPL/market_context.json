@@ -1,0 +1,141 @@
+{
+  "fetched_utc": "2026-12-22T15:14:09Z",
+  "macro": {
+    "risk_free_rate": 0.0425,
+    "risk_free_rate_pct": 4.25,
+    "as_of_date": null,
+    "source": "Fallback 4.25% (FRED fetch failed: The read operation timed out)"
+  },
+  "target": {
+    "ticker": "AAPL",
+    "short_name": "Apple Inc.",
+    "sector": "Technology",
+    "industry": "Consumer Electronics",
+    "price": 343.07,
+    "market_cap": 4985555779584.0,
+    "enterprise_value": 5007908798464.0,
+    "beta": 1.071,
+    "fifty_two_week_high": 360.83,
+    "fifty_two_week_low": 243.42,
+    "trailing_pe": 38.20379,
+    "forward_pe": 32.44793,
+    "ev_to_ebitda": 29.203,
+    "ev_to_revenue": 10.459,
+    "price_to_book": 44.479454,
+    "operating_margin_pct": 33.01,
+    "revenue_growth_pct": 11.7,
+    "dividend_yield_pct": 33.0,
+    "trailing_returns_pct": {
+      "1m": 0.15,
+      "3m": 1.87,
+      "6m": 17.25,
+      "1y": 27.05
+    }
+  },
+  "peers": [
+    {
+      "ticker": "MSFT",
+      "short_name": "Microsoft Corporation",
+      "sector": "Technology",
+      "industry": "Software - Infrastructure",
+      "price": 460.43,
+      "market_cap": 3419279720448.0,
+      "enterprise_value": 3476263010304.0,
+      "beta": 1.057,
+      "fifty_two_week_high": 559.15,
+      "fifty_two_week_low": 349.2,
+      "trailing_pe": 24.031054,
+      "forward_pe": 19.0044,
+      "ev_to_ebitda": 16.9,
+      "ev_to_revenue": 10.034,
+      "price_to_book": 7.2679987,
+      "operating_margin_pct": 47.1,
+      "revenue_growth_pct": 18.8,
+      "dividend_yield_pct": 89.0,
+      "trailing_returns_pct": {
+        "1m": -4.97,
+        "3m": -7.84,
+        "6m": 26.47,
+        "1y": -4.26
+      }
+    },
+    {
+      "ticker": "GOOGL",
+      "short_name": "Alphabet Inc.",
+      "sector": "Communication Services",
+      "industry": "Internet Content & Information",
+      "price": 287.76,
+      "market_cap": 3537721360384.0,
+      "enterprise_value": 3470482997248.0,
+      "beta": 1.197,
+      "fifty_two_week_high": 408.61,
+      "fifty_two_week_low": 259.0,
+      "trailing_pe": 14.886705,
+      "forward_pe": 18.68767,
+      "ev_to_ebitda": 18.707,
+      "ev_to_revenue": 7.367,
+      "price_to_book": 5.3640532,
+      "operating_margin_pct": 33.32,
+      "revenue_growth_pct": 24.7,
+      "dividend_yield_pct": 31.0,
+      "trailing_returns_pct": {
+        "1m": 8.55,
+        "3m": -14.76,
+        "6m": -16.54,
+        "1y": -6.86
+      }
+    },
+    {
+      "ticker": "AMZN",
+      "short_name": "Amazon.com, Inc.",
+      "sector": "Consumer Cyclical",
+      "industry": "Internet Retail",
+      "price": 270.91,
+      "market_cap": 2929387110400.0,
+      "enterprise_value": 3106053292032.0,
+      "beta": 1.46,
+      "fifty_two_week_high": 287.2,
+      "fifty_two_week_low": 196.0,
+      "trailing_pe": 21.900566,
+      "forward_pe": 24.78285,
+      "ev_to_ebitda": 16.907,
+      "ev_to_revenue": 3.895,
+      "price_to_book": 4.7731557,
+      "operating_margin_pct": 13.09,
+      "revenue_growth_pct": 12.1,
+      "dividend_yield_pct": 0.0,
+      "trailing_returns_pct": {
+        "1m": 9.76,
+        "3m": 8.68,
+        "6m": 15.64,
+        "1y": 18.6
+      }
+    },
+    {
+      "ticker": "META",
+      "short_name": "Meta Platforms, Inc.",
+      "sector": "Communication Services",
+      "industry": "Internet Content & Information",
+      "price": 726.57,
+      "market_cap": 1857283817472.0,
+      "enterprise_value": 1879251746816.0,
+      "beta": 1.258,
+      "fifty_two_week_high": 779.82,
+      "fifty_two_week_low": 520.26,
+      "trailing_pe": 24.789093,
+      "forward_pe": 20.43334,
+      "ev_to_ebitda": 16.174,
+      "ev_to_revenue": 7.778,
+      "price_to_book": 6.8179483,
+      "operating_margin_pct": 37.78,
+      "revenue_growth_pct": 26.1,
+      "dividend_yield_pct": 30.0,
+      "trailing_returns_pct": {
+        "1m": 29.65,
+        "3m": -2.28,
+        "6m": 30.49,
+        "1y": 10.2
+      }
+    }
+  ]
+}

@@ -126,14 +126,34 @@ def md_to_html(md_body: str) -> str:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Build self-contained HTML and Markdown US equity report")
+    parser = argparse.ArgumentParser(
+        description="Build US equity report (default: Traditional Chinese v1.1 4-format PDF + HTML + NotebookLM MD)"
+    )
     parser.add_argument("--ticker", required=True, help="Ticker symbol (e.g., AAPL)")
     parser.add_argument("--workspace", default=None, help="Workspace directory (default: workspace/<TICKER>)")
     parser.add_argument("--out-dir", default="output", help="Output directory")
+    parser.add_argument("--legacy-en", action="store_true", help="Render legacy English HTML/Markdown from report_v1.md")
+    parser.add_argument("--no-pdf", action="store_true", help="Skip PDF generation in default v1.1 mode")
     args = parser.parse_args()
 
     ticker = args.ticker.upper().strip()
     ws = Path(args.workspace) if args.workspace else Path("workspace") / ticker
+
+    if not args.legacy_en:
+        import subprocess
+        pdf_script = Path(__file__).resolve().parent / "build_us_pdf_report.py"
+        if not pdf_script.is_file():
+            print(f"ERROR: Default v1.1 renderer not found at {pdf_script}", file=sys.stderr)
+            return 1
+        cmd = [sys.executable, str(pdf_script), "--ticker", ticker]
+        if (ws / "report_zh_v1.md").is_file():
+            cmd.extend(["--md", str(ws / "report_zh_v1.md")])
+        if (ws / "charts_zh_v1.json").is_file():
+            cmd.extend(["--charts", str(ws / "charts_zh_v1.json")])
+        if args.no_pdf:
+            cmd.append("--no-pdf")
+        return subprocess.run(cmd).returncode
+
     report_path = ws / "report_v1.md"
     if not report_path.exists():
         print(f"ERROR: Draft report not found at {report_path}", file=sys.stderr)

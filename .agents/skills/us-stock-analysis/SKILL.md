@@ -17,7 +17,8 @@ You are the **Chief US Equity Research Analyst & Editor-in-Chief**. Your mission
 
 1. Confirm `python3` and `uv` are available (`uv run --python 3.12 --with edgartools --with yfinance ...`).
 2. Confirm SEC EDGAR `User-Agent` identity is available via `EDGAR_IDENTITY` env var (or ask the user once for `"Name email@domain.com"` — SEC requires this header for free EDGAR access).
-3. Check if `workspace/<TICKER>/` already has cached filings or if a fresh fetch is needed.
+3. Confirm Chromium (`google-chrome` / `chromium` / Playwright Chromium) and `Noto Sans CJK TC` font are available for default Traditional Chinese A4 PDF rendering.
+4. Check if `workspace/<TICKER>/` already has cached filings or if a fresh fetch is needed.
 
 ---
 
@@ -52,42 +53,46 @@ Once `raw_edgar.json` and initial identity checks pass, **dispatch in parallel**
 
 ---
 
-### Phase 3: Synthesis & Report Rendering
+### Phase 3: Synthesis & Default Traditional Chinese 4-Format Rendering (`agy-zhangstock` v1.1 Standard)
 
-1. Read `references/us-report-blueprint.md`, `workspace/<TICKER>/verified_metrics.json`, `workspace/<TICKER>/forensic_findings.md`, `workspace/<TICKER>/market_context.md`, and `companies/<TICKER>/stance.md` (if present).
-2. Draft `workspace/<TICKER>/report_v1.md` following the 8-section institutional blueprint:
-   - Executive Verdict & Conviction Rating (`Strong Buy / Buy / Hold / Trim / Avoid` + Thesis Invalidation Triggers)
-   - Quantitative Quality Scorecard (Piotroski, Beneish, Sloan, `FCF − SBC`, ROIC vs. WACC, Reverse DCF)
-   - Business & Revenue Quality (Organic vs. M&A, Segment Mix, Margin Drivers)
-   - Cash Flow, SBC & Capital Allocation Audit
-   - Balance Sheet, Debt Wall & Forensic Red Flags (4-part discipline)
-   - Peer Comparison Matrix & Relative Valuation
-   - Reverse DCF & Market-Implied Expectations
-   - Technical Appendix (Accounting Identities, Filing Sources, Audit Disclosure)
-3. Build clean self-contained HTML + Markdown deliverables:
+1. Read `references/us-style-standard.md`, `references/us-report-blueprint.md`, `workspace/<TICKER>/verified_metrics.json`, `workspace/<TICKER>/forensic_findings.md`, `workspace/<TICKER>/market_context.md`, and `companies/<TICKER>/stance.md` (if present).
+2. **Default Output Language & Style (`繁體中文` / Traditional Chinese, `f43d/agy-zhangstock` v1.1 Standard)**:
+   - Draft the content contract **`workspace/<TICKER>/report_zh_v1.md`** and ECharts 5 SVG chart configurations **`workspace/<TICKER>/charts_zh_v1.json`** strictly following `references/us-style-standard.md`:
+     - Hero front matter (`code`, `company`, `period`, `title`, `subtitle`, `conclusion`, `rating`, `rating_level`, `score`, `score_class`, `score_note`, `valuation`, `chips`)
+     - Fixed components only: `> [!VERDICT]`, `[[kpi]]` (3×2, 6 cards), `> [!TLDR]` (1 per chapter), `[[cards]]` (3-column red-line health check), `[[fig:fig1..N]]` (heights strictly `{200, 240, 300}`, single Y-axis per grid, fixed palette `#1A73E8 → #12B5CB → #FA903E → #1E8E3E → #D93025 → #9AA0A6`), fine-line tables (Chinese year/period headers, right-aligned numbers), `[[terms]]` glossary, and `---` collapsible technical appendix (accounting identity log, SEC citations, audit disclosure).
+     - Full-width Chinese punctuation, `億美元` (1 decimal place) in prose, zero inline italics, zero mental math.
+3. Build all **4 standard deliverables** via the unified renderer (automatically invokes `build_us_pdf_report.py` with `assets/theme.css` + `assets/echarts.min.js` + headless Chromium A4 PDF):
    ```bash
    python3 scripts/build_us_report.py --ticker <TICKER>
    ```
+   Produces:
+   1. **A4 機構級 PDF 報告**: `output/<TICKER>_<period>_us_zh_report.pdf`
+   2. **自包含 HTML 報告（內嵌 ECharts SVG）**: `output/<TICKER>_<period>_us_zh_report.html`
+   3. **NotebookLM 專用 Markdown**: `output/<TICKER>_<公司>_<period>_<rating>_<score>分.md`
+   4. **原始內容契約與圖表設定**: `workspace/<TICKER>/report_zh_v1.md` ｜ `workspace/<TICKER>/charts_zh_v1.json`
+   *(Optional legacy English HTML/MD mode remains available via `python3 scripts/build_us_report.py --ticker <TICKER> --legacy-en` when explicitly requested.)*
 
 ---
 
-### Phase 4: Mandatory Two-Layer Audit Gate
+### Phase 4: Mandatory Two-Layer Audit Gate & Visual Density Check
 
 1. **Deterministic Number Gate**:
    ```bash
    python3 scripts/check_us_numbers.py --ticker <TICKER>
    ```
-   Writes `workspace/<TICKER>/number_check.md`.
+   Writes `workspace/<TICKER>/number_check.md` (auto-detects `report_zh_v1.md`, falling back to `report_v1.md`).
 2. **Independent Read-Only Audit**:
    - Dispatch `us-auditor` (`TypeName: "us-auditor"`, `Model: "flash"`).
    - Save its verbatim report to `workspace/<TICKER>/audit_report.md`.
-3. **Revision Loop (max 2 rounds)**:
-   - If any `BLOCKER` exists, fix `workspace/<TICKER>/report_v1.md`, re-run `build_us_report.py` and `check_us_numbers.py`, and re-audit until `AUDIT_VERDICT: PASS`.
+3. **Visual & Pagination Density Check**:
+   - Verify rendered PDF pages have zero tofu/missing glyphs, crisp SVG charts, average bottom blank `≤ 18%`, and max single-page blank `≤ 35%` (no orphan trailing page).
+4. **Revision Loop (max 2 rounds)**:
+   - If any `BLOCKER` or pagination defect exists, fix `workspace/<TICKER>/report_zh_v1.md` / `charts_zh_v1.json`, re-run `build_us_report.py` and `check_us_numbers.py`, and re-audit until `AUDIT_VERDICT: PASS`.
 
 ---
 
 ### Phase 5: Delivery, Thesis Tracking & Optional Backtesting
 
 1. Update `companies/<TICKER>/stance.md` with date, price, rating, key metrics, and next-quarter invalidation triggers.
-2. Present a crisp executive summary to the user with output file paths (`output/<TICKER>_<period>_us_report.html` and `.md`), scorecard summary, audit verdict, and 3–5 next-quarter metrics to watch.
+2. Present a crisp executive summary to the user with all **4 deliverable paths** (`PDF`, `HTML`, `NotebookLM MD`, and `report_zh_v1.md` / `charts_zh_v1.json`), scorecard summary, audit verdict, and 3–5 next-quarter metrics to watch.
 3. **Optional Quant Backtest**: When the user asks to validate a peer-group ranking or factor screen historically, run `scripts/backtest_pit.py` (point-in-time `filing_date` alignment, zero look-ahead bias).

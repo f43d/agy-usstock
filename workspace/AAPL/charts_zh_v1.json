@@ -1,0 +1,875 @@
+{
+  "fig1": {
+    "height": 300,
+    "title": "圖 1｜五大產品線收入表現與產品／服務毛利率結構（2026 全年）",
+    "tell": "上半圖：iPhone 收入達 2,541.0 億美元（+21%）仍是絕對核心，服務收入升至 1,233.0 億美元（+13%），而 iPad 與穿戴裝置幾乎零增長；下半圖：服務毛利率高達 76.2%，遠超硬體產品的 39.3%，是盈利護城河的壓艙石。",
+    "source": "資料來源：蘋果 2026 財年 Form 10-K 第七項 MD&A 第 25–27 頁。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "legend": [
+        {
+          "data": [
+            "2025 全年收入（億美元）",
+            "2026 全年收入（億美元）"
+          ],
+          "top": 0,
+          "textStyle": {
+            "fontSize": 10
+          }
+        },
+        {
+          "data": [
+            "2026 全年毛利率（%）"
+          ],
+          "top": "53%",
+          "textStyle": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "grid": [
+        {
+          "left": 56,
+          "right": 18,
+          "top": 28,
+          "height": "34%"
+        },
+        {
+          "left": 56,
+          "right": 18,
+          "top": "63%",
+          "height": "26%"
+        }
+      ],
+      "xAxis": [
+        {
+          "type": "category",
+          "gridIndex": 0,
+          "data": [
+            "iPhone",
+            "服務",
+            "Mac",
+            "穿戴及配件",
+            "iPad"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        },
+        {
+          "type": "category",
+          "gridIndex": 1,
+          "data": [
+            "硬體產品合計",
+            "服務業務",
+            "全公司綜合"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "yAxis": [
+        {
+          "type": "value",
+          "gridIndex": 0,
+          "name": "億美元",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "max": 2900
+        },
+        {
+          "type": "value",
+          "gridIndex": 1,
+          "name": "%",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "max": 90
+        }
+      ],
+      "series": [
+        {
+          "name": "2025 全年收入（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#12B5CB"
+          },
+          "data": [
+            2095.9,
+            1091.6,
+            337.1,
+            356.9,
+            280.2
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "2026 全年收入（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            2541.0,
+            1233.0,
+            379.3,
+            355.8,
+            279.3
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "2026 全年毛利率（%）",
+          "type": "bar",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "barMaxWidth": 42,
+          "itemStyle": {
+            "color": "#1E8E3E"
+          },
+          "data": [
+            39.3,
+            76.2,
+            48.79
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}%",
+            "fontSize": 9
+          }
+        }
+      ]
+    }
+  },
+  "fig2": {
+    "height": 300,
+    "title": "圖 2｜蘋果公司四年業務結構與盈利能力演進（2023–2026 全年）",
+    "tell": "上半圖：2026 全年收入躍升至 4,788.3 億美元（按年 +15.06%），營業利潤達 1,580.6 億美元（按年 +18.8%），創四年新高；下半圖：毛利率連升四年至 48.79%，營業利潤率同步擴張至 33.01%（但 2026 年產品毛利率受非經常性關稅退稅提振）。",
+    "source": "資料來源：蘋果 2026 財年 Form 10-K（2026 年 11 月 3 日申報）；workspace/AAPL/verified_metrics.json。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "legend": [
+        {
+          "data": [
+            "總收入（億美元）",
+            "營業利潤（億美元）",
+            "淨利潤（億美元）"
+          ],
+          "top": 0,
+          "textStyle": {
+            "fontSize": 10
+          }
+        },
+        {
+          "data": [
+            "毛利率（%）",
+            "營業利潤率（%）"
+          ],
+          "top": "53%",
+          "textStyle": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "grid": [
+        {
+          "left": 56,
+          "right": 18,
+          "top": 28,
+          "height": "34%"
+        },
+        {
+          "left": 56,
+          "right": 18,
+          "top": "63%",
+          "height": "26%"
+        }
+      ],
+      "xAxis": [
+        {
+          "type": "category",
+          "gridIndex": 0,
+          "data": [
+            "2023 全年",
+            "2024 全年",
+            "2025 全年",
+            "2026 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        },
+        {
+          "type": "category",
+          "gridIndex": 1,
+          "data": [
+            "2023 全年",
+            "2024 全年",
+            "2025 全年",
+            "2026 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "yAxis": [
+        {
+          "type": "value",
+          "gridIndex": 0,
+          "name": "億美元",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "max": 5500
+        },
+        {
+          "type": "value",
+          "gridIndex": 1,
+          "name": "%",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "min": 20,
+          "max": 55
+        }
+      ],
+      "series": [
+        {
+          "name": "總收入（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            3832.9,
+            3910.4,
+            4161.6,
+            4788.3
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "營業利潤（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#12B5CB"
+          },
+          "data": [
+            1143.0,
+            1232.2,
+            1330.5,
+            1580.6
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "淨利潤（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#FA903E"
+          },
+          "data": [
+            970.0,
+            937.4,
+            1120.1,
+            1321.8
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "毛利率（%）",
+          "type": "line",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "symbolSize": 6,
+          "itemStyle": {
+            "color": "#1E8E3E"
+          },
+          "data": [
+            44.13,
+            46.21,
+            46.91,
+            48.79
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}%",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "營業利潤率（%）",
+          "type": "line",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "symbolSize": 6,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            29.82,
+            31.51,
+            31.97,
+            33.01
+          ],
+          "label": {
+            "show": true,
+            "position": "bottom",
+            "formatter": "{c}%",
+            "fontSize": 8
+          }
+        }
+      ]
+    }
+  },
+  "fig3": {
+    "height": 240,
+    "title": "圖 3｜營運資金異常追蹤：存貨週轉天數倍增與應付帳款緩衝（2023–2026 全年）",
+    "tell": "2026 全年存貨週轉天數由 9.4 天急升至 21.6 天（期末存貨倍增至 145.4 億美元），雖靠應付帳款週轉天數拉長至 122.4 天維持負現金循環週期（-67.4 天），但下一季必須驗證庫存去化與記憶體漲價對毛利的衝擊。",
+    "source": "資料來源：workspace/AAPL/verified_metrics.json（leverage_and_efficiency）。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis"
+      },
+      "legend": {
+        "data": [
+          "存貨週轉天數（DIO）",
+          "應收帳款天數（DSO）",
+          "應付帳款天數（DPO）"
+        ],
+        "top": 0,
+        "textStyle": {
+          "fontSize": 10
+        }
+      },
+      "grid": {
+        "left": 52,
+        "right": 18,
+        "top": 34,
+        "bottom": 28
+      },
+      "xAxis": {
+        "type": "category",
+        "data": [
+          "2023 全年",
+          "2024 全年",
+          "2025 全年",
+          "2026 全年"
+        ],
+        "axisLabel": {
+          "fontSize": 10
+        }
+      },
+      "yAxis": {
+        "type": "value",
+        "name": "天",
+        "nameTextStyle": {
+          "fontSize": 9
+        },
+        "axisLabel": {
+          "fontSize": 9
+        },
+        "max": 140
+      },
+      "series": [
+        {
+          "name": "存貨週轉天數（DIO）",
+          "type": "line",
+          "symbolSize": 7,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            10.8,
+            12.6,
+            9.4,
+            21.6
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}天",
+            "fontSize": 9
+          }
+        },
+        {
+          "name": "應收帳款天數（DSO）",
+          "type": "line",
+          "symbolSize": 6,
+          "itemStyle": {
+            "color": "#FA903E"
+          },
+          "data": [
+            28.1,
+            31.2,
+            34.9,
+            33.4
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}天",
+            "fontSize": 9
+          }
+        },
+        {
+          "name": "應付帳款天數（DPO）",
+          "type": "line",
+          "symbolSize": 6,
+          "itemStyle": {
+            "color": "#12B5CB"
+          },
+          "data": [
+            106.7,
+            119.7,
+            115.4,
+            122.4
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}天",
+            "fontSize": 9
+          }
+        }
+      ]
+    }
+  },
+  "fig4": {
+    "height": 300,
+    "title": "圖 4｜真實自由現金流（剔除股權激勵）與股東回饋覆蓋度（2023–2026 全年）",
+    "tell": "上半圖：2026 全年經營現金流跳升至 1,451.0 億美元，剔除 137.9 億股權激勵後的真實自由現金流達 1,222.7 億美元（按年 +42.33%），輕鬆覆蓋 863.9 億回購與 157.2 億派息；下半圖：股權激勵僅佔經營現金流 9.5%，遠低於 15% 警戒紅線。",
+    "source": "資料來源：蘋果 2026 財年 Form 10-K 現金流量表；workspace/AAPL/verified_metrics.json。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "legend": [
+        {
+          "data": [
+            "經營現金流（億美元）",
+            "真實自由現金流 FCF−SBC（億美元）",
+            "回購＋派息（億美元）"
+          ],
+          "top": 0,
+          "textStyle": {
+            "fontSize": 10
+          }
+        },
+        {
+          "data": [
+            "股權激勵佔經營現金流（%）"
+          ],
+          "top": "53%",
+          "textStyle": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "grid": [
+        {
+          "left": 56,
+          "right": 18,
+          "top": 28,
+          "height": "34%"
+        },
+        {
+          "left": 56,
+          "right": 18,
+          "top": "63%",
+          "height": "26%"
+        }
+      ],
+      "xAxis": [
+        {
+          "type": "category",
+          "gridIndex": 0,
+          "data": [
+            "2023 全年",
+            "2024 全年",
+            "2025 全年",
+            "2026 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        },
+        {
+          "type": "category",
+          "gridIndex": 1,
+          "data": [
+            "2023 全年",
+            "2024 全年",
+            "2025 全年",
+            "2026 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "yAxis": [
+        {
+          "type": "value",
+          "gridIndex": 0,
+          "name": "億美元",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "max": 1650
+        },
+        {
+          "type": "value",
+          "gridIndex": 1,
+          "name": "%",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "max": 18
+        }
+      ],
+      "series": [
+        {
+          "name": "經營現金流（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            1105.4,
+            1182.5,
+            1114.8,
+            1451.0
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "真實自由現金流 FCF−SBC（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#1E8E3E"
+          },
+          "data": [
+            887.5,
+            971.2,
+            859.0,
+            1222.7
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "回購＋派息（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#FA903E"
+          },
+          "data": [
+            925.8,
+            1101.8,
+            1061.3,
+            1021.1
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "股權激勵佔經營現金流（%）",
+          "type": "line",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "symbolSize": 6,
+          "itemStyle": {
+            "color": "#12B5CB"
+          },
+          "data": [
+            9.8,
+            9.88,
+            11.54,
+            9.5
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}%",
+            "fontSize": 8
+          },
+          "markLine": {
+            "silent": true,
+            "symbol": "none",
+            "lineStyle": {
+              "type": "dashed",
+              "color": "#D93025"
+            },
+            "label": {
+              "formatter": "15% 警戒線",
+              "position": "insideEndTop",
+              "fontSize": 8
+            },
+            "data": [
+              {
+                "yAxis": 15
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "fig5": {
+    "height": 300,
+    "title": "圖 5｜美股五大科技巨頭估值橫向對比（2026 年 12 月 22 日收盤口徑）",
+    "tell": "蘋果在遠期市盈率（32.45 倍）與企業價值倍數 EV/EBITDA（29.20 倍）均高居五大巨頭首位，較微軟、Alphabet、亞馬遜與 Meta 存在顯著溢價；但蘋果近一年增速卻低於多數同業，顯示股價已充分透支避險溢價。",
+    "source": "資料來源：workspace/AAPL/market_context.json（yfinance，2026-12-22T15:14:09Z）。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "legend": [
+        {
+          "data": [
+            "遠期市盈率（倍）",
+            "歷史市盈率（倍）"
+          ],
+          "top": 0,
+          "textStyle": {
+            "fontSize": 10
+          }
+        },
+        {
+          "data": [
+            "企業價值倍數 EV/EBITDA（倍）"
+          ],
+          "top": "53%",
+          "textStyle": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "grid": [
+        {
+          "left": 52,
+          "right": 18,
+          "top": 28,
+          "height": "34%"
+        },
+        {
+          "left": 52,
+          "right": 18,
+          "top": "63%",
+          "height": "26%"
+        }
+      ],
+      "xAxis": [
+        {
+          "type": "category",
+          "gridIndex": 0,
+          "data": [
+            "蘋果 AAPL",
+            "微軟 MSFT",
+            "Alphabet GOOGL",
+            "亞馬遜 AMZN",
+            "Meta META"
+          ],
+          "axisLabel": {
+            "fontSize": 9
+          }
+        },
+        {
+          "type": "category",
+          "gridIndex": 1,
+          "data": [
+            "蘋果 AAPL",
+            "微軟 MSFT",
+            "Alphabet GOOGL",
+            "亞馬遜 AMZN",
+            "Meta META"
+          ],
+          "axisLabel": {
+            "fontSize": 9
+          }
+        }
+      ],
+      "yAxis": [
+        {
+          "type": "value",
+          "gridIndex": 0,
+          "name": "倍",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "max": 45
+        },
+        {
+          "type": "value",
+          "gridIndex": 1,
+          "name": "倍",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "max": 35
+        }
+      ],
+      "series": [
+        {
+          "name": "遠期市盈率（倍）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            32.45,
+            19.0,
+            18.69,
+            24.78,
+            20.43
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}x",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "歷史市盈率（倍）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#12B5CB"
+          },
+          "data": [
+            38.2,
+            24.03,
+            14.89,
+            21.9,
+            24.79
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}x",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "企業價值倍數 EV/EBITDA（倍）",
+          "type": "bar",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "barMaxWidth": 38,
+          "itemStyle": {
+            "color": "#FA903E"
+          },
+          "data": [
+            29.2,
+            16.9,
+            18.71,
+            16.91,
+            16.17
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}x",
+            "fontSize": 9
+          }
+        }
+      ]
+    }
+  }
+}
