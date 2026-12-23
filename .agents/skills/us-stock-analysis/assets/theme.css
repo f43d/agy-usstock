@@ -41,7 +41,28 @@
 }
 
 /* ---------- 2. 版面 ---------- */
-@page { size:A4; margin:13mm 11mm 12mm 11mm; }
+@page {
+  size: A4;
+  margin: 13mm 11mm 15mm 11mm;
+  @bottom-left {
+    content: "__REPORT_FOOTER__";
+    font-family: 'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+    font-size: 7.5pt;
+    color: #6B7280;
+    border-top: 0.5pt solid #E5E7EB;
+    padding-top: 2mm;
+    vertical-align: top;
+  }
+  @bottom-right {
+    content: "第 " counter(page) " / " counter(pages) " 頁";
+    font-family: 'Noto Sans CJK TC','Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;
+    font-size: 7.5pt;
+    color: #6B7280;
+    border-top: 0.5pt solid #E5E7EB;
+    padding-top: 2mm;
+    vertical-align: top;
+  }
+}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{
