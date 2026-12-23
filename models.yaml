@@ -13,6 +13,15 @@ subagents:
   us-market:
     model: flash
     role: US Market Data, Peer Valuation & Catalyst Specialist
+  us-bull:
+    model: pro
+    role: Adversarial Bull-Case Researcher (TradingAgents-style Debate)
+  us-bear:
+    model: pro
+    role: Adversarial Bear-Case Researcher (TradingAgents-style Debate)
+  us-risk-manager:
+    model: flash
+    role: Independent Risk Manager & Bull/Bear Debate Moderator
   us-auditor:
     model: flash
     role: Strictly Read-Only Independent Auditor (paired with check_us_numbers.py)

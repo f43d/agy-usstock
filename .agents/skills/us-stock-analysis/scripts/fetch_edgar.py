@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SEC EDGAR XBRL + Targeted Footnote & Form 4 Extractor (via edgartools)
+SEC EDGAR XBRL + Targeted Footnote & Form 4 Extractor (via edgartools >= 6.7.0)
 Zero API keys required — only a polite SEC User-Agent identity ("Name email@domain.com").
 
 Usage:
@@ -13,9 +13,9 @@ import json
 import os
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Sequence
 
 # Standardized US-GAAP XBRL concept priority lists (checked in order)
 CONCEPT_MAP: Dict[str, List[str]] = {
@@ -100,6 +100,10 @@ CONCEPT_MAP: Dict[str, List[str]] = {
         "AccountsReceivableNetCurrent",
         "ReceivablesNetCurrent",
     ],
+    "vendor_non_trade_receivables": [
+        "NontradeReceivablesCurrent",
+        "OtherReceivablesNetCurrent",
+    ],
     "inventory": ["InventoryNet", "InventoryFinishedGoodsNetOfReserves"],
     "current_assets": ["AssetsCurrent"],
     "ppe_net": ["PropertyPlantAndEquipmentNet"],
@@ -115,14 +119,17 @@ CONCEPT_MAP: Dict[str, List[str]] = {
         "DeferredRevenueCurrent",
     ],
     "short_term_debt": [
+        "DebtCurrent",
+        "NotesPayableCurrent",
         "ShortTermBorrowings",
         "CommercialPaper",
         "LongTermDebtCurrent",
-        "DebtCurrent",
     ],
     "current_liabilities": ["LiabilitiesCurrent"],
     "long_term_debt": [
         "LongTermDebtNoncurrent",
+        "LongTermNotesPayable",
+        "LongTermNotesAndLoans",
         "LongTermDebt",
     ],
     "operating_lease_liability_noncurrent": [
@@ -146,99 +153,19 @@ FLOW_FIELDS = {
     "fx_effect_on_cash",
 }
 
-
-def _extract_company_facts_periods(
-    facts_json: Dict[str, Any], max_years: int = 4
-) -> List[Dict[str, Any]]:
-    """Extract annual (10-K) periods from SEC companyfacts JSON with exact filing_date."""
-    us_gaap = facts_json.get("facts", {}).get("us-gaap", {})
-    period_buckets: Dict[str, Dict[str, Any]] = {}
-
-    for field, concepts in CONCEPT_MAP.items():
-        for concept in concepts:
-            cdata = us_gaap.get(concept)
-            if not cdata:
-                continue
-            units = cdata.get("units", {})
-            unit_key = "shares" if field == "diluted_shares" else "USD"
-            entries = units.get(unit_key, [])
-            if not entries:
-                continue
-
-            found_any = False
-            for row in entries:
-                form = row.get("form", "")
-                if form not in ("10-K", "10-K/A"):
-                    continue
-                end_date = row.get("end")
-                filed = row.get("filed")
-                val = row.get("val")
-                if not end_date or val is None:
-                    continue
-
-                # For flow metrics, require full-year duration (~330–385 days)
-                if field in FLOW_FIELDS:
-                    start_date = row.get("start")
-                    if not start_date:
-                        continue
-                    try:
-                        d0 = datetime.strptime(start_date, "%Y-%m-%d")
-                        d1 = datetime.strptime(end_date, "%Y-%m-%d")
-                        days = (d1 - d0).days
-                        if days < 320 or days > 390:
-                            continue
-                    except ValueError:
-                        continue
-
-                fy = row.get("fy")
-                period_id = f"FY{end_date[:4]}"
-                bucket = period_buckets.setdefault(
-                    period_id,
-                    {
-                        "period_id": period_id,
-                        "period_type": "FY",
-                        "period_end": end_date,
-                        "filing_date": filed,
-                        "fiscal_year": fy,
-                        "unit_multiplier": 1.0,
-                        "income_statement": {},
-                        "balance_sheet": {},
-                        "cash_flow": {},
-                        "xbrl_tags_used": {},
-                    },
-                )
-                # Keep the earliest original 10-K filing_date for PIT integrity, or latest value for end_date
-                if filed and (not bucket["filing_date"] or filed < bucket["filing_date"]):
-                    bucket["filing_date"] = filed
-
-                sec = _section_for_field(field)
-                # Prefer the latest reported value for the same period_end if already matched by same concept
-                if field not in bucket[sec]:
-                    bucket[sec][field] = float(val)
-                    bucket["xbrl_tags_used"][field] = concept
-                    found_any = True
-            if found_any:
-                break
-
-    # Derive gross_profit if missing
-    for b in period_buckets.values():
-        inc = b["income_statement"]
-        if "gross_profit" not in inc and "revenue" in inc and "cost_of_revenue" in inc:
-            inc["gross_profit"] = inc["revenue"] - inc["cost_of_revenue"]
-        # Derive total_liabilities if missing but total_assets & total_equity present
-        bs = b["balance_sheet"]
-        if "total_liabilities" not in bs and "total_assets" in bs and "total_equity" in bs:
-            bs["total_liabilities"] = bs["total_assets"] - bs["total_equity"]
-
-    # Sort chronologically and keep most recent max_years with revenue/assets
-    valid = [
-        b
-        for b in period_buckets.values()
-        if b["balance_sheet"].get("total_assets") is not None
-        or b["income_statement"].get("revenue") is not None
-    ]
-    valid.sort(key=lambda x: x["period_end"])
-    return valid[-max_years:]
+FORENSIC_KEYWORDS = [
+    "vendor non-trade receivables",
+    "non-trade receivables",
+    "intangible assets",
+    "goodwill",
+    "stock-based compensation",
+    "share-based compensation",
+    "maturities of debt",
+    "term debt",
+    "operating lease",
+    "segment information",
+    "remaining performance obligations",
+]
 
 
 def _section_for_field(field: str) -> str:
@@ -256,7 +183,326 @@ def _section_for_field(field: str) -> str:
     return "balance_sheet"
 
 
-def _extract_keyword_snippets(text: str, keywords: List[str], window: int = 1200, max_hits: int = 2) -> str:
+def _to_iso_date(val: Any) -> Optional[str]:
+    if val is None:
+        return None
+    if isinstance(val, datetime):
+        return val.strftime("%Y-%m-%d")
+    if isinstance(val, date):
+        return val.isoformat()
+    s = str(val).strip()
+    if not s or s.lower() == "none":
+        return None
+    return s[:10] if len(s) >= 10 else s
+
+
+def _to_float(val: Any) -> Optional[float]:
+    if val is None:
+        return None
+    try:
+        f = float(val)
+        return None if f != f else f
+    except (TypeError, ValueError):
+        return None
+
+
+def _get_attr(obj: Any, *names: str, default: Any = None) -> Any:
+    if isinstance(obj, dict):
+        for n in names:
+            if n in obj and obj[n] is not None:
+                return obj[n]
+        return default
+    for n in names:
+        if hasattr(obj, n):
+            v = getattr(obj, n)
+            if v is not None:
+                return v
+    return default
+
+
+def _normalize_facts_to_us_gaap_index(facts_obj: Any) -> Dict[str, List[Dict[str, Any]]]:
+    """
+    Build a concept -> list[normalized_row] index compatible with:
+      1. edgartools 6.7.0+ EntityFacts._facts (list of FinancialFact objects/dicts)
+      2. Legacy SEC companyfacts JSON dicts ({'facts': {'us-gaap': {...}}})
+    """
+    index: Dict[str, List[Dict[str, Any]]] = {}
+
+    # Path A: edgartools 6.7.0+ EntityFacts._facts
+    raw_facts = getattr(facts_obj, "_facts", None)
+    if raw_facts is not None and isinstance(raw_facts, Iterable) and not isinstance(raw_facts, (str, bytes, dict)):
+        for f in raw_facts:
+            raw_concept = str(_get_attr(f, "concept", "tag", default="") or "").strip()
+            if not raw_concept:
+                continue
+            taxonomy = str(_get_attr(f, "taxonomy", default="") or "").strip().lower()
+            if ":" in raw_concept:
+                prefix, bare = raw_concept.split(":", 1)
+                if prefix.lower() != "us-gaap":
+                    continue
+            else:
+                if taxonomy and taxonomy != "us-gaap":
+                    continue
+                bare = raw_concept
+
+            # Skip dimensional/segment breakdowns when present on FinancialFact
+            dims = _get_attr(f, "dimensions", "dimension", "segment", default=None)
+            if dims:
+                continue
+
+            val = _to_float(_get_attr(f, "numeric_value", "value", "val"))
+            if val is None:
+                continue
+
+            unit = str(_get_attr(f, "unit", default="") or "").strip()
+            form = str(_get_attr(f, "form_type", "form", default="") or "").strip().upper()
+            start = _to_iso_date(_get_attr(f, "period_start", "start"))
+            end = _to_iso_date(_get_attr(f, "period_end", "end"))
+            filed = _to_iso_date(_get_attr(f, "filing_date", "filed"))
+            fy = _get_attr(f, "fiscal_year", "fy")
+
+            index.setdefault(bare, []).append({
+                "val": val,
+                "unit": unit,
+                "form": form,
+                "start": start,
+                "end": end,
+                "filed": filed,
+                "fy": fy,
+            })
+        if index:
+            return index
+
+    # Path B: Raw SEC companyfacts JSON dict (legacy edgartools or fixture)
+    facts_json: Any = None
+    if isinstance(facts_obj, dict):
+        facts_json = facts_obj
+    elif hasattr(facts_obj, "to_json"):
+        try:
+            facts_json = facts_obj.to_json()
+        except Exception:
+            facts_json = getattr(facts_obj, "_data", None)
+    else:
+        facts_json = getattr(facts_obj, "_data", None)
+
+    if isinstance(facts_json, str):
+        facts_json = json.loads(facts_json)
+
+    if isinstance(facts_json, dict):
+        us_gaap = facts_json.get("facts", {}).get("us-gaap", {})
+        for bare, cdata in us_gaap.items():
+            units = cdata.get("units", {})
+            for unit_key, entries in units.items():
+                for row in entries:
+                    val = _to_float(row.get("val"))
+                    if val is None:
+                        continue
+                    index.setdefault(bare, []).append({
+                        "val": val,
+                        "unit": unit_key,
+                        "form": str(row.get("form", "")).upper(),
+                        "start": _to_iso_date(row.get("start")),
+                        "end": _to_iso_date(row.get("end")),
+                        "filed": _to_iso_date(row.get("filed")),
+                        "fy": row.get("fy"),
+                    })
+
+    return index
+
+
+def _extract_company_facts_periods(
+    facts_source: Any, max_years: int = 4
+) -> List[Dict[str, Any]]:
+    """Extract annual (10-K) periods from EntityFacts or companyfacts JSON with exact filing_date."""
+    us_gaap_index = _normalize_facts_to_us_gaap_index(facts_source)
+    period_buckets: Dict[str, Dict[str, Any]] = {}
+
+    for field, concepts in CONCEPT_MAP.items():
+        expected_unit = "shares" if field == "diluted_shares" else "usd"
+        for concept in concepts:
+            entries = us_gaap_index.get(concept)
+            if not entries:
+                continue
+
+            matched_rows: List[Dict[str, Any]] = []
+            for row in entries:
+                form = row.get("form", "")
+                if form not in ("10-K", "10-K/A"):
+                    continue
+                unit_norm = (row.get("unit") or "").lower()
+                if unit_norm and unit_norm != expected_unit:
+                    continue
+                end_date = row.get("end")
+                val = row.get("val")
+                if not end_date or val is None:
+                    continue
+
+                # For flow metrics, require full-year duration (~320–390 days)
+                if field in FLOW_FIELDS:
+                    start_date = row.get("start")
+                    if not start_date:
+                        continue
+                    try:
+                        d0 = datetime.strptime(start_date, "%Y-%m-%d")
+                        d1 = datetime.strptime(end_date, "%Y-%m-%d")
+                        days = (d1 - d0).days
+                        if days < 320 or days > 390:
+                            continue
+                    except ValueError:
+                        continue
+
+                matched_rows.append(row)
+
+            if not matched_rows:
+                continue
+
+            matched_rows.sort(key=lambda r: r.get("filed") or "", reverse=True)
+
+            found_any = False
+            sec = _section_for_field(field)
+            for row in matched_rows:
+                end_date = row["end"]
+                filed = row.get("filed")
+                fy = row.get("fy")
+                period_id = f"FY{end_date[:4]}"
+                bucket = period_buckets.setdefault(
+                    period_id,
+                    {
+                        "period_id": period_id,
+                        "period_type": "FY",
+                        "period_end": end_date,
+                        "filing_date": filed,
+                        "fiscal_year": fy,
+                        "unit_multiplier": 1.0,
+                        "income_statement": {},
+                        "balance_sheet": {},
+                        "cash_flow": {},
+                        "xbrl_tags_used": {},
+                    },
+                )
+                # Keep the earliest original 10-K filing_date for PIT integrity
+                if filed and (not bucket["filing_date"] or filed < bucket["filing_date"]):
+                    bucket["filing_date"] = filed
+
+                if field not in bucket[sec]:
+                    bucket[sec][field] = float(row["val"])
+                    bucket["xbrl_tags_used"][field] = concept
+                    found_any = True
+
+            if found_any:
+                break
+
+    # Derive gross_profit and total_liabilities if omitted in XBRL
+    for b in period_buckets.values():
+        inc = b["income_statement"]
+        if "gross_profit" not in inc and "revenue" in inc and "cost_of_revenue" in inc:
+            inc["gross_profit"] = inc["revenue"] - inc["cost_of_revenue"]
+        bs = b["balance_sheet"]
+        if "total_liabilities" not in bs and "total_assets" in bs and "total_equity" in bs:
+            bs["total_liabilities"] = bs["total_assets"] - bs["total_equity"]
+
+    valid = [
+        b
+        for b in period_buckets.values()
+        if b["balance_sheet"].get("total_assets") is not None
+        or b["income_statement"].get("revenue") is not None
+    ]
+    valid.sort(key=lambda x: x["period_end"])
+    return valid[-max_years:]
+
+
+def _safe_extract_section(
+    filing_obj: Any,
+    filing: Any,
+    item_keys: Sequence[str],
+    attr_names: Sequence[str] = (),
+    regex_start: Optional[str] = None,
+    regex_end: Optional[str] = None,
+) -> str:
+    """
+    Safely extract a 10-K / 10-Q section without relying on `"Item 7" in tenk`
+    (which raises TypeError in edgartools 6.7.0).
+    """
+    for attr in attr_names:
+        try:
+            val = getattr(filing_obj, attr, None)
+            if val is not None:
+                text = str(val).strip()
+                if len(text) > 100:
+                    return text
+        except Exception:
+            pass
+
+    for key in item_keys:
+        try:
+            val = filing_obj[key]
+            if val is not None:
+                text = str(val).strip()
+                if len(text) > 100:
+                    return text
+        except Exception:
+            pass
+
+    if regex_start:
+        full_text = ""
+        for method in ("markdown", "text"):
+            if hasattr(filing, method):
+                try:
+                    candidate = getattr(filing, method)()
+                    if candidate and len(str(candidate)) > 500:
+                        full_text = str(candidate)
+                        break
+                except Exception:
+                    pass
+        if full_text:
+            starts = list(re.finditer(regex_start, full_text, flags=re.IGNORECASE))
+            for m in reversed(starts):
+                pos = m.start()
+                tail = full_text[pos:]
+                if regex_end:
+                    end_m = re.search(regex_end, tail[200:], flags=re.IGNORECASE)
+                    chunk = tail[: 200 + end_m.start()] if end_m else tail
+                else:
+                    chunk = tail
+                if len(chunk.strip()) > 400:
+                    return chunk.strip()
+
+    return ""
+
+
+def _extract_numbered_notes(
+    notes_text: str,
+    note_numbers: Sequence[int] = (6, 8, 14),
+    max_chars_per_note: int = 8000,
+) -> str:
+    """Extract critical numbered footnotes (Note 6, Note 8, Note 14) from Item 8 without truncation."""
+    if not notes_text:
+        return "_Item 8 text unavailable_"
+
+    sections: List[str] = []
+    for num in note_numbers:
+        pattern = rf"(?:^|\n|\s)(?:Note\s+{num}\s*[\.\-\u2013\u2014:\s][^\n]{{0,120}})"
+        matches = list(re.finditer(pattern, notes_text, flags=re.IGNORECASE))
+        best_chunk = ""
+        for m in matches:
+            start = m.start()
+            next_pat = rf"(?:\n|\s{{2,}})Note\s+(?:{num + 1}|{num + 2})\s*[\.\-\u2013\u2014:]"
+            next_m = re.search(next_pat, notes_text[start + 40:], flags=re.IGNORECASE)
+            end = (start + 40 + next_m.start()) if next_m else min(len(notes_text), start + max_chars_per_note)
+            chunk = notes_text[start:min(end, start + max_chars_per_note)].strip()
+            if len(chunk) > len(best_chunk):
+                best_chunk = chunk
+        if len(best_chunk) >= 200:
+            sections.append(f"### Extracted Note {num}\n\n{best_chunk}")
+        else:
+            sections.append(f"### Extracted Note {num}\n\n_Not matched as standalone Note {num} header in Item 8._")
+
+    return "\n\n".join(sections)
+
+
+def _extract_keyword_snippets(
+    text: str, keywords: List[str], window: int = 2000, max_hits: int = 2
+) -> str:
     """Extract targeted footnote snippets around forensic keywords instead of blind truncation."""
     if not text:
         return "_Not available_"
@@ -269,7 +515,7 @@ def _extract_keyword_snippets(text: str, keywords: List[str], window: int = 1200
             pos = lower.find(kw.lower(), idx)
             if pos == -1:
                 break
-            start = max(0, pos - 200)
+            start = max(0, pos - 250)
             end = min(len(text), pos + window)
             chunk = re.sub(r"\s+", " ", text[start:end]).strip()
             snippets.append(f"- **[{kw}]**: ...{chunk}...")
@@ -309,13 +555,9 @@ def main() -> int:
     cik = str(company.cik).zfill(10)
     company_name = getattr(company, "name", ticker)
 
-    # 1. Fetch structured SEC companyfacts for reliable multi-year XBRL
+    # 1. Fetch structured SEC companyfacts via EntityFacts._facts (edgartools 6.7.0+)
     facts_obj = company.get_facts()
-    facts_json = facts_obj.to_json() if hasattr(facts_obj, "to_json") else getattr(facts_obj, "_data", {})
-    if isinstance(facts_json, str):
-        facts_json = json.loads(facts_json)
-
-    periods = _extract_company_facts_periods(facts_json, max_years=args.years)
+    periods = _extract_company_facts_periods(facts_obj, max_years=args.years)
 
     # 2. Fetch latest 10-K, 10-Q, and recent Form 4 insider trades
     latest_10k = company.get_filings(form="10-K").latest(1)
@@ -338,27 +580,38 @@ def main() -> int:
         excerpts.append(f"- Latest 10-K: `{latest_10k.filing_date}` (Accession `{filing_meta['latest_10k']['accession_no']}`)")
         try:
             tenk = latest_10k.obj()
-            mda_10k = str(tenk["Item 7"]) if "Item 7" in tenk else ""
-            risk_10k = str(tenk["Item 1A"]) if "Item 1A" in tenk else ""
-            notes_10k = str(tenk["Item 8"]) if "Item 8" in tenk else ""
-            excerpts.append("\n## Latest 10-K: Targeted Forensic Footnote Snippets (Item 8)")
-            excerpts.append(
-                _extract_keyword_snippets(
-                    notes_10k,
-                    [
-                        "stock-based compensation",
-                        "share-based compensation",
-                        "maturities of debt",
-                        "operating lease",
-                        "segment information",
-                        "remaining performance obligations",
-                    ],
-                )
+            mda_10k = _safe_extract_section(
+                tenk, latest_10k,
+                item_keys=("Item 7", "Item 7.", "ITEM 7"),
+                attr_names=("management_discussion", "item7"),
+                regex_start=r"Item\s+7\.\s+Management",
+                regex_end=r"Item\s+7A\.",
             )
-            excerpts.append("\n## Latest 10-K: MD&A Excerpt (Item 7, first 12,000 chars)")
-            excerpts.append(mda_10k[:12000] if mda_10k else "_Unavailable_")
-            excerpts.append("\n## Latest 10-K: Risk Factors Excerpt (Item 1A, first 8,000 chars)")
-            excerpts.append(risk_10k[:8000] if risk_10k else "_Unavailable_")
+            risk_10k = _safe_extract_section(
+                tenk, latest_10k,
+                item_keys=("Item 1A", "Item 1A.", "ITEM 1A"),
+                attr_names=("risk_factors", "item1a"),
+                regex_start=r"Item\s+1A\.\s+Risk\s+Factors",
+                regex_end=r"Item\s+1B\.",
+            )
+            notes_10k = _safe_extract_section(
+                tenk, latest_10k,
+                item_keys=("Item 8", "Item 8.", "ITEM 8"),
+                attr_names=("item8",),
+                regex_start=r"Item\s+8\.\s+Financial\s+Statements",
+                regex_end=r"Item\s+9\.",
+            )
+            excerpts.append("\n## Latest 10-K: Full Priority Footnotes (Note 6 / Note 8 / Note 14)")
+            excerpts.append(_extract_numbered_notes(notes_10k, note_numbers=(6, 8, 14), max_chars_per_note=8000))
+
+            excerpts.append("\n## Latest 10-K: Targeted Forensic Footnote Snippets (Item 8)")
+            excerpts.append(_extract_keyword_snippets(notes_10k, FORENSIC_KEYWORDS, window=2000, max_hits=2))
+
+            excerpts.append("\n## Latest 10-K: MD&A Excerpt (Item 7, first 16,000 chars)")
+            excerpts.append(mda_10k[:16000] if mda_10k else "_Unavailable_")
+
+            excerpts.append("\n## Latest 10-K: Risk Factors Excerpt (Item 1A, first 10,000 chars)")
+            excerpts.append(risk_10k[:10000] if risk_10k else "_Unavailable_")
         except Exception as exc:
             excerpts.append(f"\n> Warning: could not parse 10-K text sections ({exc})")
 
@@ -371,8 +624,14 @@ def main() -> int:
         excerpts.append(f"\n## Latest 10-Q: `{latest_10q.filing_date}`")
         try:
             tenq = latest_10q.obj()
-            mda_10q = str(tenq["Item 2"]) if "Item 2" in tenq else ""
-            excerpts.append(mda_10q[:10000] if mda_10q else "_Unavailable_")
+            mda_10q = _safe_extract_section(
+                tenq, latest_10q,
+                item_keys=("Item 2", "Item 2.", "ITEM 2"),
+                attr_names=("management_discussion", "item2"),
+                regex_start=r"Item\s+2\.\s+Management",
+                regex_end=r"Item\s+3\.",
+            )
+            excerpts.append(mda_10q[:12000] if mda_10q else "_Unavailable_")
         except Exception as exc:
             excerpts.append(f"> Warning: could not parse 10-Q MD&A ({exc})")
 

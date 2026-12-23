@@ -1,0 +1,12 @@
+# Bull Case & Round 2 Rebuttal: Oracle Corporation (ORCL)
+
+## Round 1 — Core Bull Thesis
+1. **Unmatched Hyperscale Growth Inflection**: Trailing revenue growth (`37.60%`, `P91.7` vs. 5 peers) and Q2 FY2027 OCI acceleration (`+146%` YoY to `$10.037B`, lifting Cloud to 65% of total revenue) prove Oracle has broken out of legacy database maturity into a tier-1 AI cloud hyperscaler.
+2. **High-Margin Core Franchise & Cash-Backed Operations**: Even during peak AI buildout, GAAP operating margin held `30.59%` (`P75.0`, `+9.10pp` above peer median `21.49%`), FY2026 OCF surged `+53.58%` to `$31.977B`, and Beneish M-Score (`-2.609`) plus Sloan Accruals (`-6.92%`) confirm pristine operating cash quality.
+3. **Asymmetric Valuation Reset**: After a `-37.24%` 1-year drawdown to `US$120.98`, ORCL trades at **`10.86x` Forward P/E (`P25.0`, `-48.73%` discount to peer median `21.18x`)** and `20.64x` Trailing P/E (`P25.0`). If management delivers its FY2027 (`>$90B` revenue, `>$8.10` Non-GAAP EPS) and H2 FY2028 FCF-positive targets, the stock offers substantial re-rating upside.
+4. **Benign Explanations for Key Anomalies**: The `-$23.686B` FY2026 FCF and `9.56%` ROIC are classic **J-curve timing lags** (`CapEx/D&A = 7.30x`) against `$638B` of contracted RPO (`~$95.7B` converting within 12 months). Demand visibly exceeds supply — management re-leased a vacated Microsoft GPU cluster in 6.5 hours at a `+12%` premium and expanded GPU/TPU partnerships with Meta and Google.
+
+## Round 2 — Rebuttal to Bear Case
+- **Rebuttal 1 (Balance-Sheet & Credit Risk)**: Raising `$20B` gross in Q2 FY2027 (including `$9.9B` net equity) and capping additional external capital raises at `$20B` through FY2030 directly addresses rating-agency concerns, as evidenced by Fitch affirming `BBB` stable (Nov 2, 2026). Cash & ST investments tripled to `$31.894B`, covering the next 3 years of principal maturities (`$22.855B` total across Years 1–3).
+- **Rebuttal 2 (EV/EBIT Premium vs. Forward P/E)**: The `25.68x` FY2026 EV/EBIT uses *backward-looking* FY2026 EBIT (`$20.606B`); on TTM EBIT (`$24.572B`), EV/EBIT has already compressed to `21.54x`, and with Q3 revenue guided `+36%–40%`, forward EV/EBIT drops rapidly into the mid-teens.
+- **Rebuttal 3 (Counterparty Risk)**: While OpenAI is a major tenant, Oracle added `$42B` of new Q2 cloud bookings and diversified across Meta (`>100,000` GPUs), Google, and Multi-Cloud Database (`+208%` YoY). *Proof metric*: Q3 FY2027 cloud growth `>= 75%` and H2 FY2027 FCF burn narrowing toward `-$5B`.

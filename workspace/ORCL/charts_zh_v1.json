@@ -1,0 +1,1016 @@
+{
+  "fig1": {
+    "height": 300,
+    "title": "圖 1｜甲骨文四年收入、營業利潤與盈利能力演進（2023–2026 全年）",
+    "tell": "上半圖：2026 全年總收入加速至 673.6 億美元（按年 +17.35%），營業利潤達 206.1 億美元（+16.56%），淨利潤大增 37.32% 至 170.9 億美元；下半圖：營業利潤率連續兩年站穩 30.5% 以上，顯示核心軟體與雲端基礎設施仍具高營運槓桿。",
+    "source": "資料來源：甲骨文 2026 財年 Form 10-K（2026 年 6 月 22 日申報）；workspace/ORCL/verified_metrics.json。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "legend": [
+        {
+          "data": [
+            "總收入（億美元）",
+            "營業利潤（億美元）",
+            "淨利潤（億美元）"
+          ],
+          "top": 0,
+          "textStyle": {
+            "fontSize": 10
+          }
+        },
+        {
+          "data": [
+            "營業利潤率（%）",
+            "淨利率（%）"
+          ],
+          "top": "53%",
+          "textStyle": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "grid": [
+        {
+          "left": 54,
+          "right": 18,
+          "top": 28,
+          "height": "34%"
+        },
+        {
+          "left": 54,
+          "right": 18,
+          "top": "63%",
+          "height": "26%"
+        }
+      ],
+      "xAxis": [
+        {
+          "type": "category",
+          "gridIndex": 0,
+          "data": [
+            "2023 全年",
+            "2024 全年",
+            "2025 全年",
+            "2026 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        },
+        {
+          "type": "category",
+          "gridIndex": 1,
+          "data": [
+            "2023 全年",
+            "2024 全年",
+            "2025 全年",
+            "2026 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "yAxis": [
+        {
+          "type": "value",
+          "gridIndex": 0,
+          "name": "億美元",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "max": 800
+        },
+        {
+          "type": "value",
+          "gridIndex": 1,
+          "name": "%",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "min": 10,
+          "max": 38
+        }
+      ],
+      "series": [
+        {
+          "name": "總收入（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            499.5,
+            529.6,
+            574.0,
+            673.6
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "營業利潤（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#12B5CB"
+          },
+          "data": [
+            130.9,
+            153.5,
+            176.8,
+            206.1
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "淨利潤（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#FA903E"
+          },
+          "data": [
+            85.0,
+            104.7,
+            124.4,
+            170.9
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "營業利潤率（%）",
+          "type": "line",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "symbolSize": 6,
+          "itemStyle": {
+            "color": "#1E8E3E"
+          },
+          "data": [
+            26.21,
+            28.99,
+            30.8,
+            30.59
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}%",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "淨利率（%）",
+          "type": "line",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "symbolSize": 6,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            17.02,
+            19.76,
+            21.68,
+            25.37
+          ],
+          "label": {
+            "show": true,
+            "position": "bottom",
+            "formatter": "{c}%",
+            "fontSize": 8
+          }
+        }
+      ]
+    }
+  },
+  "fig2": {
+    "height": 300,
+    "title": "圖 2｜雲端轉型提速：雲端收入佔比躍升與 2027 第二季分部增速拆解",
+    "tell": "上半圖：雲端業務佔總收入比重由 2025 全年的 43% 躍升至 2027 第二季的 65%，甲骨文已從傳統資料庫軟體商轉型為重資產 AI 雲端基建廠；下半圖：2027 第二季 OCI 雲基建暴增 146%，惟傳統軟體支援微跌 2%，新舊引擎呈現強烈分化。",
+    "source": "資料來源：甲骨文 2026 財年 10-K、2027 第二季 10-Q（2026 年 12 月 15 日申報）及 Q2 FY2027 業績拆解。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "legend": [
+        {
+          "data": [
+            "雲端業務佔總收入比重（%）"
+          ],
+          "top": 0,
+          "textStyle": {
+            "fontSize": 10
+          }
+        },
+        {
+          "data": [
+            "2027 第二季各分部按年增速（%）"
+          ],
+          "top": "53%",
+          "textStyle": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "grid": [
+        {
+          "left": 54,
+          "right": 18,
+          "top": 28,
+          "height": "34%"
+        },
+        {
+          "left": 54,
+          "right": 18,
+          "top": "63%",
+          "height": "26%"
+        }
+      ],
+      "xAxis": [
+        {
+          "type": "category",
+          "gridIndex": 0,
+          "data": [
+            "2025 全年",
+            "2026 全年",
+            "2027 上半年",
+            "2027 第二季"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        },
+        {
+          "type": "category",
+          "gridIndex": 1,
+          "data": [
+            "OCI 雲基建",
+            "雲端合計",
+            "總收入",
+            "雲端應用",
+            "軟體支援"
+          ],
+          "axisLabel": {
+            "fontSize": 9
+          }
+        }
+      ],
+      "yAxis": [
+        {
+          "type": "value",
+          "gridIndex": 0,
+          "name": "%",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "max": 80
+        },
+        {
+          "type": "value",
+          "gridIndex": 1,
+          "name": "%",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "min": -20,
+          "max": 175
+        }
+      ],
+      "series": [
+        {
+          "name": "雲端業務佔總收入比重（%）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "barMaxWidth": 42,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            43,
+            51,
+            63,
+            65
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}%",
+            "fontSize": 9
+          }
+        },
+        {
+          "name": "2027 第二季各分部按年增速（%）",
+          "type": "bar",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "barMaxWidth": 36,
+          "data": [
+            {
+              "value": 146,
+              "itemStyle": {
+                "color": "#1E8E3E"
+              }
+            },
+            {
+              "value": 80,
+              "itemStyle": {
+                "color": "#12B5CB"
+              }
+            },
+            {
+              "value": 38,
+              "itemStyle": {
+                "color": "#1A73E8"
+              }
+            },
+            {
+              "value": 10,
+              "itemStyle": {
+                "color": "#FA903E"
+              }
+            },
+            {
+              "value": -2,
+              "itemStyle": {
+                "color": "#D93025"
+              }
+            }
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}%",
+            "fontSize": 9
+          }
+        }
+      ]
+    }
+  },
+  "fig3": {
+    "height": 300,
+    "title": "圖 3｜槓桿急擴與資本回報跌穿資金成本（2023–2026 全年）",
+    "tell": "上半圖：為支撐 AI 數據中心擴張，2026 全年含營業租賃總債務飆升至 1,597.3 億美元，淨債務達 1,278.4 億美元（淨債務／EBITDA 達 4.53 倍）；下半圖：投入資本回報率（ROIC）由 2024 年高點 13.12% 滑落至 9.56%，首度低於加權平均資本成本（WACC 11.03%）達 -1.47 個百分點。",
+    "source": "資料來源：workspace/ORCL/verified_metrics.json（leverage_and_efficiency、valuation_and_wacc）。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "legend": [
+        {
+          "data": [
+            "含營業租賃總債務（億美元）",
+            "淨債務（億美元）",
+            "現金及短期投資（億美元）"
+          ],
+          "top": 0,
+          "textStyle": {
+            "fontSize": 10
+          }
+        },
+        {
+          "data": [
+            "投入資本回報率 ROIC（%）"
+          ],
+          "top": "53%",
+          "textStyle": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "grid": [
+        {
+          "left": 56,
+          "right": 18,
+          "top": 28,
+          "height": "34%"
+        },
+        {
+          "left": 56,
+          "right": 18,
+          "top": "63%",
+          "height": "26%"
+        }
+      ],
+      "xAxis": [
+        {
+          "type": "category",
+          "gridIndex": 0,
+          "data": [
+            "2023 全年",
+            "2024 全年",
+            "2025 全年",
+            "2026 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        },
+        {
+          "type": "category",
+          "gridIndex": 1,
+          "data": [
+            "2023 全年",
+            "2024 全年",
+            "2025 全年",
+            "2026 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "yAxis": [
+        {
+          "type": "value",
+          "gridIndex": 0,
+          "name": "億美元",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "max": 1850
+        },
+        {
+          "type": "value",
+          "gridIndex": 1,
+          "name": "%",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "min": 6,
+          "max": 16
+        }
+      ],
+      "series": [
+        {
+          "name": "含營業租賃總債務（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#D93025"
+          },
+          "data": [
+            953.5,
+            944.1,
+            1060.2,
+            1597.3
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "淨債務（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#FA903E"
+          },
+          "data": [
+            851.6,
+            837.5,
+            948.2,
+            1278.4
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "現金及短期投資（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#12B5CB"
+          },
+          "data": [
+            101.9,
+            106.6,
+            112.0,
+            318.9
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "投入資本回報率 ROIC（%）",
+          "type": "line",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "symbolSize": 7,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            11.99,
+            13.12,
+            12.12,
+            9.56
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}%",
+            "fontSize": 8
+          },
+          "markLine": {
+            "silent": true,
+            "symbol": "none",
+            "lineStyle": {
+              "type": "dashed",
+              "color": "#D93025"
+            },
+            "label": {
+              "formatter": "WACC 11.03%",
+              "position": "insideEndTop",
+              "fontSize": 8
+            },
+            "data": [
+              {
+                "yAxis": 11.03
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "fig4": {
+    "height": 300,
+    "title": "圖 4｜現金流撕裂：資本開支暴衝 556.6 億與真實自由現金流轉負（2023–2026 全年）",
+    "tell": "上半圖：經營現金流雖勁增 53.58% 至 319.8 億美元，但資本開支失控式暴漲至 556.6 億美元（為折舊攤銷的 7.30 倍），導致真實自由現金流（FCF−SBC）深陷 -285.0 億美元；下半圖：股權激勵佔經營現金流雖降至 15.05%，仍踩在 15% 警戒紅線之上。",
+    "source": "資料來源：甲骨文 2026 財年 Form 10-K 現金流量表；workspace/ORCL/verified_metrics.json。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "legend": [
+        {
+          "data": [
+            "經營現金流（億美元）",
+            "資本開支 CapEx（億美元）",
+            "真實自由現金流 FCF−SBC（億美元）"
+          ],
+          "top": 0,
+          "textStyle": {
+            "fontSize": 10
+          }
+        },
+        {
+          "data": [
+            "股權激勵佔經營現金流（%）"
+          ],
+          "top": "53%",
+          "textStyle": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "grid": [
+        {
+          "left": 56,
+          "right": 18,
+          "top": 28,
+          "height": "34%"
+        },
+        {
+          "left": 56,
+          "right": 18,
+          "top": "63%",
+          "height": "26%"
+        }
+      ],
+      "xAxis": [
+        {
+          "type": "category",
+          "gridIndex": 0,
+          "data": [
+            "2023 全年",
+            "2024 全年",
+            "2025 全年",
+            "2026 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        },
+        {
+          "type": "category",
+          "gridIndex": 1,
+          "data": [
+            "2023 全年",
+            "2024 全年",
+            "2025 全年",
+            "2026 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "yAxis": [
+        {
+          "type": "value",
+          "gridIndex": 0,
+          "name": "億美元",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "min": -360,
+          "max": 660
+        },
+        {
+          "type": "value",
+          "gridIndex": 1,
+          "name": "%",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "min": 10,
+          "max": 26
+        }
+      ],
+      "series": [
+        {
+          "name": "經營現金流（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            171.7,
+            186.7,
+            208.2,
+            319.8
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "資本開支 CapEx（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#FA903E"
+          },
+          "data": [
+            87.0,
+            68.7,
+            212.2,
+            556.6
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "真實自由現金流 FCF−SBC（億美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "data": [
+            {
+              "value": 49.2,
+              "itemStyle": {
+                "color": "#1E8E3E"
+              }
+            },
+            {
+              "value": 78.3,
+              "itemStyle": {
+                "color": "#1E8E3E"
+              }
+            },
+            {
+              "value": -50.7,
+              "itemStyle": {
+                "color": "#D93025"
+              }
+            },
+            {
+              "value": -285.0,
+              "itemStyle": {
+                "color": "#D93025"
+              }
+            }
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "股權激勵佔經營現金流（%）",
+          "type": "line",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "symbolSize": 6,
+          "itemStyle": {
+            "color": "#12B5CB"
+          },
+          "data": [
+            20.66,
+            21.28,
+            22.45,
+            15.05
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}%",
+            "fontSize": 8
+          },
+          "markLine": {
+            "silent": true,
+            "symbol": "none",
+            "lineStyle": {
+              "type": "dashed",
+              "color": "#D93025"
+            },
+            "label": {
+              "formatter": "15% 警戒線",
+              "position": "insideEndTop",
+              "fontSize": 8
+            },
+            "data": [
+              {
+                "yAxis": 15
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "fig5": {
+    "height": 300,
+    "title": "圖 5｜企業軟體與雲端同業估值橫向對比（2026 年 12 月 23 日口徑）",
+    "tell": "上半圖：甲骨文遠期市盈率僅 10.86 倍（第 25 百分位，較同業中位數折讓 48.73%），但計入龐大淨債務後，EV/EBIT 達 25.68 倍（第 58.3 百分位），高於微軟、Salesforce 與 IBM；下半圖：自由現金流收益率 -6.39% 居全組墊底（第 8.3 百分位），顯示「便宜 P/E」背後藏著極高資本密度。（註：SAP 因 ADR 企業價值幣別口徑失真未列入圖表，詳見正文表格。）",
+    "source": "資料來源：workspace/ORCL/market_context.json 與 verified_metrics.json（peer_comparison，2026-12-23T07:23:45Z）。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "legend": [
+        {
+          "data": [
+            "遠期市盈率（倍）",
+            "企業價值／息稅前利潤 EV/EBIT（倍）"
+          ],
+          "top": 0,
+          "textStyle": {
+            "fontSize": 10
+          }
+        },
+        {
+          "data": [
+            "自由現金流收益率 FCF Yield（%）"
+          ],
+          "top": "53%",
+          "textStyle": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "grid": [
+        {
+          "left": 54,
+          "right": 18,
+          "top": 28,
+          "height": "34%"
+        },
+        {
+          "left": 54,
+          "right": 18,
+          "top": "63%",
+          "height": "26%"
+        }
+      ],
+      "xAxis": [
+        {
+          "type": "category",
+          "gridIndex": 0,
+          "data": [
+            "甲骨文 ORCL",
+            "微軟 MSFT",
+            "Salesforce CRM",
+            "IBM",
+            "亞馬遜 AMZN"
+          ],
+          "axisLabel": {
+            "fontSize": 9
+          }
+        },
+        {
+          "type": "category",
+          "gridIndex": 1,
+          "data": [
+            "甲骨文 ORCL",
+            "微軟 MSFT",
+            "Salesforce CRM",
+            "IBM",
+            "亞馬遜 AMZN"
+          ],
+          "axisLabel": {
+            "fontSize": 9
+          }
+        }
+      ],
+      "yAxis": [
+        {
+          "type": "value",
+          "gridIndex": 0,
+          "name": "倍",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "max": 40
+        },
+        {
+          "type": "value",
+          "gridIndex": 1,
+          "name": "%",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "min": -10,
+          "max": 18
+        }
+      ],
+      "series": [
+        {
+          "name": "遠期市盈率（倍）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            10.86,
+            18.94,
+            9.61,
+            21.18,
+            24.96
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}x",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "企業價值／息稅前利潤 EV/EBIT（倍）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#FA903E"
+          },
+          "data": [
+            25.68,
+            21.31,
+            16.72,
+            25.15,
+            33.3
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}x",
+            "fontSize": 8
+          }
+        },
+        {
+          "name": "自由現金流收益率 FCF Yield（%）",
+          "type": "bar",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "barMaxWidth": 38,
+          "data": [
+            {
+              "value": -6.39,
+              "itemStyle": {
+                "color": "#D93025"
+              }
+            },
+            {
+              "value": 0.09,
+              "itemStyle": {
+                "color": "#9AA0A6"
+              }
+            },
+            {
+              "value": 13.93,
+              "itemStyle": {
+                "color": "#1E8E3E"
+              }
+            },
+            {
+              "value": 4.66,
+              "itemStyle": {
+                "color": "#12B5CB"
+              }
+            },
+            {
+              "value": -1.18,
+              "itemStyle": {
+                "color": "#FA903E"
+              }
+            }
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "formatter": "{c}%",
+            "fontSize": 9
+          }
+        }
+      ]
+    }
+  }
+}

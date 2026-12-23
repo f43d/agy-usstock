@@ -2,7 +2,8 @@
 """
 Deterministic US GAAP Financial Verification & Empirically Validated Quant Engine
 Zero mental math: computes accounting identities, FCF-minus-SBC, Piotroski F-Score,
-Beneish M-Score, Sloan Accruals, ROIC vs. WACC, ROIIC, and Reverse DCF implied growth.
+Beneish M-Score, Sloan Accruals, ROIC vs. WACC, ROIIC, Reverse DCF implied growth,
+and deterministic Peer EV/EBIT, FCF Yield, and Peer Percentile Rankings.
 
 Usage:
   python3 scripts/verify_us_financials.py \
@@ -13,13 +14,14 @@ Usage:
 
 import argparse
 import json
+import statistics
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 MILLION = 1e6
 BILLION = 1e9
-DEFAULT_ERP = 0.05       # 5.0% Equity Risk Premium
+DEFAULT_ERP = 0.05          # 5.0% Equity Risk Premium
 DEFAULT_TERMINAL_G = 0.025  # 2.5% perpetual growth
 
 
@@ -58,7 +60,6 @@ def check_identities(p: Dict[str, Any]) -> List[Dict[str, Any]]:
     bs = p.get("balance_sheet", {})
     cf = p.get("cash_flow", {})
     ta = g(bs, "total_assets")
-    # Tolerance: max($1M, 0.1% of total assets for XBRL rounding)
     tol = max(1e6, (abs(ta) * 0.001) if ta else 1e6, mult * 2.0)
 
     checks: List[Dict[str, Any]] = []
@@ -125,6 +126,7 @@ def compute_period_metrics(p: Dict[str, Any]) -> Dict[str, Any]:
     st_inv = g(bs, "short_term_investments", 0.0) or 0.0
     total_cash = cash + st_inv
     ar = g(bs, "accounts_receivable")
+    vendor_ar = g(bs, "vendor_non_trade_receivables")
     inv = g(bs, "inventory")
     ca = g(bs, "current_assets")
     ppe = g(bs, "ppe_net")
@@ -153,8 +155,10 @@ def compute_period_metrics(p: Dict[str, Any]) -> Dict[str, Any]:
     invested_capital = (total_debt_incl_lease + te - total_cash) if te is not None else None
     roic = safe_div(nopat, invested_capital) if (nopat is not None and invested_capital and invested_capital > 0) else None
 
-    # Working capital efficiency
+    # Working capital efficiency (trade AR strictly separated from vendor non-trade receivables)
     dso = round(safe_div(ar, rev) * 365.0, 1) if (ar is not None and rev) else None
+    total_ar = (ar or 0.0) + vendor_ar if (ar is not None and vendor_ar is not None) else None
+    total_rec_days = round(safe_div(total_ar, rev) * 365.0, 1) if (total_ar is not None and rev) else None
     dio = round(safe_div(inv, cogs) * 365.0, 1) if (inv is not None and cogs) else None
     dpo = round(safe_div(ap, cogs) * 365.0, 1) if (ap is not None and cogs) else None
     ccc = round((dso or 0.0) + (dio or 0.0) - (dpo or 0.0), 1) if dso is not None else None
@@ -177,6 +181,8 @@ def compute_period_metrics(p: Dict[str, Any]) -> Dict[str, Any]:
             "buybacks": to_m(buybacks),
             "dividends_paid": to_m(dividends),
             "total_cash_and_st_inv": to_m(total_cash),
+            "accounts_receivable": to_m(ar),
+            "vendor_non_trade_receivables": to_m(vendor_ar),
             "total_debt_incl_lease": to_m(total_debt_incl_lease),
             "net_debt": to_m(net_debt),
             "total_assets": to_m(ta),
@@ -217,6 +223,7 @@ def compute_period_metrics(p: Dict[str, Any]) -> Dict[str, Any]:
             "capex_to_da_x": round(safe_div(capex, da), 2) if (capex is not None and da and da > 0) else None,
             "negative_equity_flag": bool(te is not None and te < 0),
             "dso_days": dso,
+            "total_receivables_days": total_rec_days,
             "dio_days": dio,
             "dpo_days": dpo,
             "cash_conversion_cycle_days": ccc,
@@ -226,7 +233,7 @@ def compute_period_metrics(p: Dict[str, Any]) -> Dict[str, Any]:
             "rev": rev, "gp": gp, "ebit": ebit, "ebitda": ebitda, "ni": ni,
             "ocf": ocf, "fcf_reported": fcf_reported, "fcf_ex_sbc": fcf_ex_sbc,
             "capex": capex, "da": da, "sbc": sbc, "sga": sga,
-            "ar": ar, "ca": ca, "ppe": ppe, "ta": ta, "cl": cl,
+            "ar": ar, "vendor_ar": vendor_ar, "ca": ca, "ppe": ppe, "ta": ta, "cl": cl,
             "lt_debt": lt_debt, "tl": tl, "te": te, "total_debt": total_debt_incl_lease,
             "net_debt": net_debt, "shares": shares, "nopat": nopat,
             "invested_capital": invested_capital, "eff_tax_rate": eff_tax_rate,
@@ -383,6 +390,7 @@ def compute_valuation_and_wacc(latest: Dict[str, Any], market: Dict[str, Any]) -
         "market_cap_usd_b": to_b(mcap),
         "enterprise_value_usd_b": to_b(ev),
         "risk_free_rate_10y_pct": round(rf * 100.0, 2),
+        "risk_free_rate_source": macro.get("source"),
         "beta_used": round(beta_clamped, 2),
         "cost_of_equity_pct": round(cost_of_equity * 100.0, 2),
         "after_tax_cost_of_debt_pct": round(after_tax_kd * 100.0, 2),
@@ -404,6 +412,125 @@ def compute_valuation_and_wacc(latest: Dict[str, Any], market: Dict[str, Any]) -
             "implied_5y_cagr_reported_fcf_pct": solve_reverse_dcf_growth(ev, fcf_rep, wacc) if (ev and fcf_rep) else None,
             "implied_5y_cagr_fcf_ex_sbc_pct": solve_reverse_dcf_growth(ev, fcf_true, wacc) if (ev and fcf_true) else None,
         },
+    }
+
+
+def _percentile_rank(target_val: float, universe: List[float]) -> float:
+    """Midpoint percentile rank (0-100) of target_val within universe (higher value = higher percentile)."""
+    n = len(universe)
+    if n == 0:
+        return 0.0
+    below = sum(1 for x in universe if x < target_val)
+    equal = sum(1 for x in universe if x == target_val)
+    return round(((below + 0.5 * equal) / n) * 100.0, 1)
+
+
+def compute_peer_comparison(
+    latest: Dict[str, Any], valuation: Dict[str, Any], market: Dict[str, Any]
+) -> Optional[Dict[str, Any]]:
+    """
+    Deterministically compute Peer EV/EBIT, Peer FCF Yield, Peer Medians,
+    Target Premium/Discount vs. Peer Median, and exact Target Percentile Rankings.
+    """
+    peers = market.get("peers") or []
+    if not peers:
+        return None
+
+    tgt = market.get("target") or {}
+    mults = valuation.get("multiples") or {}
+    margins = latest.get("margins_and_quality_pct") or {}
+
+    peer_rows: List[Dict[str, Any]] = []
+    for p in peers:
+        p_mcap = g(p, "market_cap")
+        p_ev = g(p, "enterprise_value")
+        p_ebit = g(p, "ebit_ttm")
+        p_fcf = g(p, "free_cash_flow_ttm")
+        p_ev_ebit = g(p, "ev_to_ebit")
+        if p_ev_ebit is None and p_ev and p_ebit and p_ebit > 0:
+            p_ev_ebit = round(p_ev / p_ebit, 2)
+        p_fcf_yield = g(p, "fcf_yield_pct")
+        if p_fcf_yield is None and p_fcf is not None and p_mcap and p_mcap > 0:
+            p_fcf_yield = round((p_fcf / p_mcap) * 100.0, 2)
+
+        peer_rows.append({
+            "ticker": p.get("ticker"),
+            "short_name": p.get("short_name"),
+            "market_cap_usd_b": to_b(p_mcap),
+            "ev_to_ebit_x": round(p_ev_ebit, 2) if p_ev_ebit is not None else None,
+            "ev_to_ebitda_x": round(g(p, "ev_to_ebitda"), 2) if g(p, "ev_to_ebitda") is not None else None,
+            "trailing_pe": round(g(p, "trailing_pe"), 2) if g(p, "trailing_pe") is not None else None,
+            "forward_pe": round(g(p, "forward_pe"), 2) if g(p, "forward_pe") is not None else None,
+            "fcf_yield_pct": round(p_fcf_yield, 2) if p_fcf_yield is not None else None,
+            "operating_margin_pct": g(p, "operating_margin_pct"),
+            "revenue_growth_pct": g(p, "revenue_growth_pct"),
+        })
+
+    target_vals: Dict[str, Optional[float]] = {
+        "ev_to_ebit_x": mults.get("ev_to_ebit_x") if mults.get("ev_to_ebit_x") is not None else g(tgt, "ev_to_ebit"),
+        "ev_to_ebitda_x": mults.get("ev_to_ebitda_x") if mults.get("ev_to_ebitda_x") is not None else g(tgt, "ev_to_ebitda"),
+        "trailing_pe": round(g(tgt, "trailing_pe"), 2) if g(tgt, "trailing_pe") is not None else None,
+        "forward_pe": round(g(tgt, "forward_pe"), 2) if g(tgt, "forward_pe") is not None else None,
+        "fcf_yield_pct": mults.get("fcf_reported_yield_pct") if mults.get("fcf_reported_yield_pct") is not None else g(tgt, "fcf_yield_pct"),
+        "operating_margin_pct": margins.get("operating_margin_pct") if margins.get("operating_margin_pct") is not None else g(tgt, "operating_margin_pct"),
+        "revenue_growth_pct": g(tgt, "revenue_growth_pct"),
+    }
+
+    metric_specs = [
+        ("ev_to_ebit_x", "lower_is_cheaper", "pct_diff"),
+        ("ev_to_ebitda_x", "lower_is_cheaper", "pct_diff"),
+        ("trailing_pe", "lower_is_cheaper", "pct_diff"),
+        ("forward_pe", "lower_is_cheaper", "pct_diff"),
+        ("fcf_yield_pct", "higher_is_cheaper", "pp_diff"),
+        ("operating_margin_pct", "higher_is_better", "pp_diff"),
+        ("revenue_growth_pct", "higher_is_better", "pp_diff"),
+    ]
+
+    summary_stats: Dict[str, Any] = {}
+    for key, direction, diff_mode in metric_specs:
+        peer_vals = [r[key] for r in peer_rows if r.get(key) is not None]
+        t_val = target_vals.get(key)
+        if not peer_vals:
+            summary_stats[key] = {
+                "target": t_val,
+                "peer_count": 0,
+                "peer_median": None,
+                "peer_mean": None,
+                "peer_min": None,
+                "peer_max": None,
+                "target_percentile_rank": None,
+                "direction": direction,
+            }
+            continue
+
+        med = round(statistics.median(peer_vals), 2)
+        mean = round(statistics.mean(peer_vals), 2)
+        entry: Dict[str, Any] = {
+            "target": t_val,
+            "peer_count": len(peer_vals),
+            "peer_median": med,
+            "peer_mean": mean,
+            "peer_min": round(min(peer_vals), 2),
+            "peer_max": round(max(peer_vals), 2),
+            "direction": direction,
+        }
+        if t_val is not None:
+            universe = peer_vals + [t_val]
+            entry["target_percentile_rank"] = _percentile_rank(t_val, universe)
+            if diff_mode == "pct_diff" and abs(med) > 1e-9:
+                entry["vs_peer_median_pct"] = round((t_val / med - 1.0) * 100.0, 2)
+            elif diff_mode == "pp_diff":
+                entry["vs_peer_median_pp"] = round(t_val - med, 2)
+        else:
+            entry["target_percentile_rank"] = None
+
+        summary_stats[key] = entry
+
+    return {
+        "peer_count": len(peer_rows),
+        "peer_tickers": [r["ticker"] for r in peer_rows if r.get("ticker")],
+        "metrics": summary_stats,
+        "peers": peer_rows,
     }
 
 
@@ -432,7 +559,6 @@ def main() -> int:
             all_pass = False
         computed_periods.append(compute_period_metrics(p))
 
-    # Compute YoY growth & empirically validated multi-year scores on latest vs prior FY
     yoy_latest: Dict[str, Optional[float]] = {}
     piotroski = None
     beneish = None
@@ -461,11 +587,12 @@ def main() -> int:
                 roiic_pct = pct(safe_div(c["nopat"] - p["nopat"], delta_ic))
 
     valuation = None
+    peer_comparison = None
     if args.market and Path(args.market).exists():
         market_data = json.loads(Path(args.market).read_text(encoding="utf-8"))
         valuation = compute_valuation_and_wacc(computed_periods[-1], market_data)
+        peer_comparison = compute_peer_comparison(computed_periods[-1], valuation, market_data)
 
-    # Strip internal _raw helper before serialization
     clean_periods = [{k: v for k, v in cp.items() if k != "_raw"} for cp in computed_periods]
 
     result = {
@@ -483,6 +610,7 @@ def main() -> int:
             "roiic_pct": roiic_pct,
         },
         "valuation_and_reverse_dcf": valuation,
+        "peer_comparison": peer_comparison,
         "periods": clean_periods,
     }
 
@@ -497,6 +625,14 @@ def main() -> int:
         print(f"  Beneish M-Score:   {beneish['m_score']} ({beneish['flag']})")
     if valuation and valuation.get("reverse_dcf"):
         print(f"  WACC:              {valuation['wacc_pct']}% | Reverse DCF (FCF-SBC): {valuation['reverse_dcf']['implied_5y_cagr_fcf_ex_sbc_pct']}%")
+    if peer_comparison:
+        ev_ebit = peer_comparison["metrics"]["ev_to_ebit_x"]
+        fcf_y = peer_comparison["metrics"]["fcf_yield_pct"]
+        print(
+            f"  Peer Percentiles ({peer_comparison['peer_count']} peers): "
+            f"EV/EBIT={ev_ebit['target']}x vs med {ev_ebit['peer_median']}x (P{ev_ebit['target_percentile_rank']}), "
+            f"FCF Yield={fcf_y['target']}% vs med {fcf_y['peer_median']}% (P{fcf_y['target_percentile_rank']})"
+        )
 
     return 0 if all_pass else 2
 
