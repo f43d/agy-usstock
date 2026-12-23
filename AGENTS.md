@@ -17,13 +17,13 @@ Simply say: **"Analyze US stock AAPL"** (or any US ticker / company name, or `/u
   - `us-auditor` (`flash`, strictly read-only): Independent audit paired with deterministic `check_us_numbers.py`
 - `scripts/` → `.agents/skills/us-stock-analysis/scripts/` (relative symlink, single source of truth)
 - `models.yaml` — Lead analyst & subagent model routing
-- `companies/<TICKER>/` — Per-ticker `stance.md` thesis tracker
-- `workspace/<TICKER>/` — Per-ticker isolated forensic working files (JSON, markdown extracts, audit logs, plus default content contract `report_zh_v1.md` & `charts_zh_v1.json`)
-- `output/` — Default Traditional Chinese 4-format deliverables (based on `f43d/agy-zhangstock` v1.1 style standard):
-  1. A4 機構級 PDF 報告 (`output/<TICKER>_<period>_us_zh_report.pdf`)
-  2. 自包含 HTML 報告（內嵌 ECharts SVG）(`output/<TICKER>_<period>_us_zh_report.html`)
-  3. NotebookLM 專用 Markdown (`output/<TICKER>_<公司>_<period>_<rating>_<score>分.md`)
-  4. 原始內容契約與圖表設定 (`workspace/<TICKER>/report_zh_v1.md` ｜ `workspace/<TICKER>/charts_zh_v1.json`)
+- `companies/<TICKER>/` — Per-ticker `stance.md` thesis tracker (Git-tracked for cross-harness portability)
+- `workspace/<TICKER>/` — Per-ticker isolated plain-text forensic cache (`raw_edgar.json`, `verified_metrics.json`, `forensic_findings.md`, `report_zh_v1.md`, `charts_zh_v1.json`) reused incrementally on subsequent quarterly earnings runs
+- `output/` — Local staging for default Traditional Chinese 4-format deliverables (`PDF` & `HTML` gitignored and archived to Google Drive `US-Stocks/<TICKER>/<period>/` when `gdrive` is connected; NotebookLM `.md` kept in both Drive and `output/`):
+  1. A4 機構級 PDF 報告 (`output/<TICKER>_<period>_us_zh_report.pdf` → Drive)
+  2. 自包含 HTML 報告（內嵌 ECharts SVG）(`output/<TICKER>_<period>_us_zh_report.html` → Drive)
+  3. NotebookLM 專用 Markdown (`output/<TICKER>_<公司>_<period>_<rating>_<score>分.md` → Drive + Git)
+  4. 原始內容契約與圖表設定 (`workspace/<TICKER>/report_zh_v1.md` ｜ `workspace/<TICKER>/charts_zh_v1.json` → Git)
 - `tests/` — Deterministic smoke test fixtures
 
 ## Common Commands

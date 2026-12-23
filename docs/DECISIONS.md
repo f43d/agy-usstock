@@ -28,3 +28,11 @@
 - **Alternatives rejected**: Ad-hoc git-commit-only wrap-ups without persistent session or decision logs.
 - **Consequence**: Saying "call it a day" or invoking `/call-it-a-day` runs `scripts/end-of-day.py --markdown` and previews structured session/decision/changelog updates for approval before committing.
 - **Cost to revisit**: Low — pure Markdown docs plus one stdlib-only Python script.
+
+## 2026-12-22 — Hybrid storage architecture (GitHub plain-text cache + Google Drive deliverables archive)
+
+- **Decision**: Adopt **Option 1 (Hybrid)**: keep lightweight, git-diffable plain-text memory (`companies/<TICKER>/stance.md`, `workspace/<TICKER>/*.json`, `workspace/<TICKER>/*.md`) in GitHub for incremental quarterly reruns and 100% AI-harness portability, while archiving heavy binary deliverables (`*.pdf`, `*.html`, plus NotebookLM `*.md`) in Google Drive under `US-Stocks/<TICKER>/<period>/` (`US-Stocks` folder ID `1mN4xr9SCTFdfhXlsl0IqIWb7xTckeoO7`). Re-add `output/*.pdf` and `output/*.html` to `.gitignore`.
+- **Context**: Ongoing quarterly reruns (e.g., AAPL Q1/Q2 FY2027) benefit from reusing prior 10-K baselines and forensic digests without re-processing from scratch, while keeping `.git` free of multi-megabyte binary bloat and staying portable across any AI coding harness (Claude Code, Cursor, OpenCode, Codex, etc.).
+- **Alternatives rejected**: Google Drive-First (creates OAuth/MCP lock-in when switching AI harnesses and loses `git diff` history); GitHub-Only with tracked PDFs/HTMLs (bloats `.git` history across dozens of stocks and quarters).
+- **Consequence**: Any AI harness can `git clone` and immediately run incremental quarterly updates using `workspace/<TICKER>/` + `companies/<TICKER>/stance.md`; when `gdrive` is connected, Phase 5 uploads `PDF`/`HTML`/`NotebookLM MD` to `US-Stocks/<TICKER>/<period>/`; otherwise it degrades gracefully to local `output/`.
+- **Cost to revisit**: Low — Drive folder ID is documented in `SKILL.md` and `.gitignore` is two lines.
