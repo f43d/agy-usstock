@@ -13,12 +13,15 @@ You are the **Chief US Equity Research Analyst & Editor-in-Chief**. Your mission
 
 ## Execution Pipeline (Phase 0 – Phase 5)
 
-### Phase 0: Environment Self-Check (Mandatory, Report All Missing Items Once)
+### Phase 0: Environment Self-Check & Incremental Cache Check (Mandatory)
 
 1. Confirm `python3` and `uv` are available (`uv run --python 3.12 --with edgartools --with yfinance ...`).
 2. Confirm SEC EDGAR `User-Agent` identity is available via `EDGAR_IDENTITY` env var (or ask the user once for `"Name email@domain.com"` — SEC requires this header for free EDGAR access).
 3. Confirm Chromium (`google-chrome` / `chromium` / Playwright Chromium) and `Noto Sans CJK TC` font are available for default Traditional Chinese A4 PDF rendering.
-4. Check if `workspace/<TICKER>/` already has cached filings or if a fresh fetch is needed.
+4. **Incremental Cache Check (Token & Time Saver for Recurring Runs)**:
+   - Check if `workspace/<TICKER>/verified_metrics.json`, `workspace/<TICKER>/forensic_findings.md`, and `companies/<TICKER>/stance.md` already exist in the Git repo.
+   - **If cached**: Reuse the verified multi-year 10-K baseline and prior forensic digest; only fetch/extract the **new** SEC filing (e.g., latest 10-Q or newer 10-K) and fresh market snapshot, then run a **delta forensic audit** focused on changes since `stance.md` and the prior quarter's invalidation triggers.
+   - **If uncached**: Run full Phase 1–2 extraction and forensic audit from scratch.
 
 ---
 
@@ -91,8 +94,11 @@ Once `raw_edgar.json` and initial identity checks pass, **dispatch in parallel**
 
 ---
 
-### Phase 5: Delivery, Thesis Tracking & Optional Backtesting
+### Phase 5: Delivery, Hybrid Archival & Optional Backtesting
 
 1. Update `companies/<TICKER>/stance.md` with date, price, rating, key metrics, and next-quarter invalidation triggers.
-2. Present a crisp executive summary to the user with all **4 deliverable paths** (`PDF`, `HTML`, `NotebookLM MD`, and `report_zh_v1.md` / `charts_zh_v1.json`), scorecard summary, audit verdict, and 3–5 next-quarter metrics to watch.
-3. **Optional Quant Backtest**: When the user asks to validate a peer-group ranking or factor screen historically, run `scripts/backtest_pit.py` (point-in-time `filing_date` alignment, zero look-ahead bias).
+2. **Hybrid Storage Archive (Portable GitHub Brain + Google Drive Deliverables)**:
+   - **GitHub**: Commit lightweight plain-text cache (`companies/<TICKER>/stance.md`, `workspace/<TICKER>/*.json`, `workspace/<TICKER>/*.md`). Heavy `output/*.pdf` and `output/*.html` are gitignored to keep the repo fast and portable across any AI harness.
+   - **Google Drive (when `gdrive` CLI is connected)**: Upload `PDF`, `HTML`, and `NotebookLM MD` to `US-Stocks/<TICKER>/<period>/` (`US-Stocks` root folder ID `1mN4xr9SCTFdfhXlsl0IqIWb7xTckeoO7`). If `gdrive` is not connected (e.g., running in another AI harness), degrade gracefully and keep deliverables in local `output/`.
+3. Present a crisp executive summary to the user with all **4 deliverable paths** (plus Google Drive folder link when uploaded), scorecard summary, audit verdict, and 3–5 next-quarter metrics to watch.
+4. **Optional Quant Backtest**: When the user asks to validate a peer-group ranking or factor screen historically, run `scripts/backtest_pit.py` (point-in-time `filing_date` alignment, zero look-ahead bias).
