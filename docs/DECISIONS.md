@@ -36,3 +36,11 @@
 - **Alternatives rejected**: Google Drive-First (creates OAuth/MCP lock-in when switching AI harnesses and loses `git diff` history); GitHub-Only with tracked PDFs/HTMLs (bloats `.git` history across dozens of stocks and quarters).
 - **Consequence**: Any AI harness can `git clone` and immediately run incremental quarterly updates using `workspace/<TICKER>/` + `companies/<TICKER>/stance.md`; when `gdrive` is connected, Phase 5 uploads `PDF`/`HTML`/`NotebookLM MD` to `US-Stocks/<TICKER>/<period>/`; otherwise it degrades gracefully to local `output/`.
 - **Cost to revisit**: Low — Drive folder ID is documented in `SKILL.md` and `.gitignore` is two lines.
+
+## 2026-12-23 — Adopt "$0 Upgrade Pack" (Live `^TNX` Fallback, Deterministic Peer Percentiles, Blinded Pass & Adversarial Debate)
+
+- **Decision**: Upgrade the `us-stock-analysis` pipeline with `edgartools >= 6.7.0` compatibility (including `LongTermNotesPayable` / `NotesPayableCurrent` XBRL mapping), a 4-tier live 10Y Treasury cascade (`FRED CSV` → `FRED_API_KEY` → Yahoo `^TNX / 10` → `4.25%`), deterministic peer `EV/EBIT` / `FCF Yield` medians & percentiles, Phase 2A Chicago Booth Blinded Numeric Pass (`blind_metrics.py`), and Phase 2.5 2-round Bull vs. Bear Debate + Risk Manager adjudication (`us-bull.md`, `us-bear.md`, `us-risk-manager.md`).
+- **Context**: The `AAPL` baseline run hit `edgartools 6.7.0` API deprecations and a FRED timeout that fell back to `4.25%` vs. live `5.02%`. Adding blinded numeric anchoring and structured adversarial debate counters mega-cap brand/AI narrative bias without adding any paid API dependencies.
+- **Alternatives rejected**: Subscribing to paid data APIs (FMP/Polygon/OpenBB Pro); keeping single-pass narrative synthesis without blinded numeric anchoring.
+- **Consequence**: Proven on `ORCL` FY2026 (`58/100` blinded → `64/100` Hold after debate; live `5.01%` `^TNX`; `$122.34B` long-term notes accurately captured). Slight increase in Phase 2/2.5 workspace files (`blinded_*`, `bull_case.md`, `bear_case.md`, `risk_verdict.md`).
+- **Cost to revisit**: Low — all additions are modular scripts and Markdown agent prompts.

@@ -2,6 +2,16 @@
 
 All notable user-facing changes to `agy-usstock` are documented here.
 
+## [2026-12-23]
+
+### Added
+- **`$0` Upgrade Pack**:
+  - `scripts/fetch_edgar.py`: `edgartools >= 6.7.0` compatibility (`EntityFacts._facts`), `vendor_non_trade_receivables`, Note 6/8/14 extraction, and `LongTermNotesPayable` / `NotesPayableCurrent` debt capture.
+  - `scripts/fetch_us_market.py` & `scripts/verify_us_financials.py`: 4-tier live 10Y Treasury fallback (Yahoo `^TNX`), automated peer `EV/EBIT` & `FCF Yield`, and deterministic peer medians + `0–100` percentile rankings.
+  - `scripts/blind_metrics.py`: Phase 2A Chicago Booth Blinded Numeric Pass.
+  - `.agents/agents/{us-bull.md,us-bear.md,us-risk-manager.md}`: Phase 2.5 2-round Bull vs. Bear Debate and Risk Manager adjudication.
+- **ORCL FY2026 Full Institutional Report**: Completed audited 12-page Traditional Chinese A4 PDF, ECharts SVG HTML, NotebookLM MD, workspace forensic/debate artifacts, and `companies/ORCL/stance.md` (`Hold / 持有觀察`, `64/100`, `AUDIT_VERDICT: PASS`).
+
 ## [2026-12-22]
 
 ### Added
