@@ -18,8 +18,9 @@ You are the **Chief US Equity Research Analyst & Editor-in-Chief**. Your mission
 1. Confirm `python3` and `uv` are available (`uv run --python 3.12 --with edgartools --with yfinance ...`).
 2. Confirm SEC EDGAR `User-Agent` identity is available via `EDGAR_IDENTITY` env var (or ask the user once for `"Name email@domain.com"` — SEC requires this header for free EDGAR access).
 3. Confirm Chromium (`google-chrome` / `chromium` / Playwright Chromium) and `Noto Sans CJK TC` font are available for default Traditional Chinese A4 PDF rendering.
-4. **Incremental Cache Check (Token & Time Saver for Recurring Runs)**:
+4. **Incremental Cache & Google Drive Archive Check (Token & Time Saver for Recurring Runs)**:
    - Check if `workspace/<TICKER>/verified_metrics.json`, `workspace/<TICKER>/forensic_findings.md`, and `companies/<TICKER>/stance.md` already exist in the Git repo.
+   - Optionally run `python3 scripts/sync_gdrive.py --pull <TICKER> --include-raw-cache` (graceful by default; exits `0` if `gdrive` CLI is unavailable) to hydrate archived period deliverables or `workspace/<TICKER>/raw_sec_cache/` from `US-Stocks/<TICKER>/` without overwriting local files.
    - **If cached**: Reuse the verified multi-year 10-K baseline and prior forensic digest; only fetch/extract the **new** SEC filing (e.g., latest 10-Q or newer 10-K) and fresh market snapshot, then run a **delta forensic audit** focused on changes since `stance.md` and the prior quarter's invalidation triggers.
    - **If uncached**: Run full Phase 1–2 extraction and forensic audit from scratch.
 
@@ -111,7 +112,7 @@ Before synthesizing the final rating and report, run a structured **2-round adve
 
 1. Update `companies/<TICKER>/stance.md` with date, price, rating, key metrics, and next-quarter invalidation triggers from `risk_verdict.md`.
 2. **Hybrid Storage Archive (Portable GitHub Brain + Google Drive Deliverables)**:
-   - **GitHub**: Commit lightweight plain-text cache (`companies/<TICKER>/stance.md`, `workspace/<TICKER>/*.json`, `workspace/<TICKER>/*.md`). Heavy `output/*.pdf` and `output/*.html` are gitignored to keep the repo fast and portable across any AI harness.
-   - **Google Drive (when `gdrive` CLI is connected)**: Upload `PDF`, `HTML`, and `NotebookLM MD` to `US-Stocks/<TICKER>/<period>/` (`US-Stocks` root folder ID `1mN4xr9SCTFdfhXlsl0IqIWb7xTckeoO7`). If `gdrive` is not connected (e.g., running in another AI harness), degrade gracefully and keep deliverables in local `output/`.
+   - **GitHub**: Commit lightweight plain-text cache (`companies/<TICKER>/stance.md`, `workspace/<TICKER>/*.json`, `workspace/<TICKER>/*.md`, and NotebookLM `output/<TICKER>_*.md`). Heavy `output/*.pdf`, `output/*.html`, `workspace/**/raw_sec_cache/`, and intermediate `workspace/**/*.pdf` / `*.png` are gitignored to keep the repo fast and portable across any AI harness.
+   - **Google Drive Auto-Archive (`scripts/sync_gdrive.py`)**: Run `python3 scripts/sync_gdrive.py --push <TICKER> --period <PERIOD>` to idempotently upload/update `PDF`, `HTML`, NotebookLM `.md`, and optional `raw_sec_cache/` into `US-Stocks/<TICKER>/<PERIOD>/` (`US-Stocks` root folder ID `1mN4xr9SCTFdfhXlsl0IqIWb7xTckeoO7`). Runs in `--graceful` mode by default (exits `0` with a clear warning if `gdrive` CLI is unavailable or unauthenticated, leaving local `output/` intact); pass `--strict` to fail closed.
 3. Present a crisp executive summary to the user with all **4 deliverable paths** (plus Google Drive folder link when uploaded), scorecard summary, blinded-vs-final reconciliation, audit verdict, and 3–5 next-quarter metrics to watch.
 4. **Optional Quant Backtest**: When the user asks to validate a peer-group ranking or factor screen historically, run `scripts/backtest_pit.py` (point-in-time `filing_date` alignment, zero look-ahead bias).

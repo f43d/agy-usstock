@@ -44,3 +44,11 @@
 - **Alternatives rejected**: Subscribing to paid data APIs (FMP/Polygon/OpenBB Pro); keeping single-pass narrative synthesis without blinded numeric anchoring.
 - **Consequence**: Proven on `ORCL` FY2026 (`58/100` blinded → `64/100` Hold after debate; live `5.01%` `^TNX`; `$122.34B` long-term notes accurately captured). Slight increase in Phase 2/2.5 workspace files (`blinded_*`, `bull_case.md`, `bear_case.md`, `risk_verdict.md`).
 - **Cost to revisit**: Low — all additions are modular scripts and Markdown agent prompts.
+
+## 2026-12-24 — Hybrid Storage Parity with `agy-zhangstock` (`scripts/sync_gdrive.py` + Tests + `ORCL` Backfill)
+
+- **Decision**: Add a stdlib-only `scripts/sync_gdrive.py` helper (`--status`, `--push`, `--pull`, `--graceful` default / `--strict`), extend `.gitignore` to exclude intermediate `workspace/**/*.pdf` and `workspace/**/*.png`, add stdlib unit tests (`tests/test_sync_gdrive.py`), preserve the existing `US-Stocks/<TICKER>/<PERIOD>/` Drive layout (matching `AAPL/FY2026` with zero fragmentation), and backfill `ORCL/FY2026/` deliverables to Google Drive.
+- **Context**: Brings `agy-usstock` to full operational parity with sibling repo `agy-zhangstock`'s Hybrid Storage Architecture while ensuring every ticker run can idempotently push/pull Drive archives and degrade gracefully when `gdrive` CLI is absent.
+- **Alternatives rejected**: Switching `US-Stocks/<TICKER>/` to `reports/<PERIOD>/` (would fragment the existing `US-Stocks/AAPL/FY2026/` folder); adding third-party Python Google API SDK dependencies.
+- **Consequence**: Full CLI parity, idempotent uploads (`mutate update` vs `mutate upload`), deterministic unit test coverage (`tests/test_sync_gdrive.py`), and both `AAPL/FY2026` and `ORCL/FY2026` archived in `US-Stocks`.
+- **Cost to revisit**: Low — stdlib-only script and unit tests.

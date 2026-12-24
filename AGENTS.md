@@ -45,6 +45,11 @@ uv run --python 3.12 --with edgartools --with yfinance --with pandas --with nump
 python3 scripts/check_us_numbers.py --ticker AAPL
 python3 scripts/build_us_report.py --ticker AAPL
 # (Direct PDF builder alias: python3 scripts/build_us_pdf_report.py --ticker AAPL; legacy English HTML: --legacy-en)
+
+# 6. Hybrid storage Google Drive sync (graceful exit 0 if gdrive CLI unavailable; --strict to fail closed)
+python3 scripts/sync_gdrive.py --status
+python3 scripts/sync_gdrive.py --push ORCL --period FY2026
+python3 scripts/sync_gdrive.py --pull ORCL --include-raw-cache
 ```
 
 ## Guardrails
