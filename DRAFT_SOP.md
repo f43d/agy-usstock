@@ -5,7 +5,7 @@
 
 ## Trigger (in Gemini Tasks / Web)
 
-> **`Follow DRAFT_SOP.md for <TICKER>`** *(optional: specify peer tickers, e.g., `peers: MSFT,GOOGL,AMZN,META`)*
+> **`Draft <TICKER>`** or **`Draft US stock <TICKER>`** *(optional: add peers, e.g., `Draft NVDA, peers: AMD,AVGO,INTC,QCOM`)*
 
 ---
 
