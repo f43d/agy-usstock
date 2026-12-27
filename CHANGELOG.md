@@ -2,6 +2,14 @@
 
 All notable user-facing changes to `agy-usstock` are documented here.
 
+## [2026-12-27]
+
+### Added
+- **Optional Split Workflow (`Draft` / `Finalize`)**: Added `DRAFT_SOP.md` (`Draft <TICKER>` for Gemini Tasks Web) and `.agents/skills/finalize-report/SKILL.md` (`Finalize <TICKER>` for Antigravity Phase 4–5 audit, A4 PDF build, and Drive archive), registered in `AGENTS.md`.
+
+### Changed
+- **Quota & Speed Optimizations**: Downgraded `us-bull` and `us-bear` from `pro` to `flash` (`models.yaml`, `.agents/agents/`, `SKILL.md`); parallelized Phase 1 (`us-extractor` + `us-market`) and Phase 3 (`charts_zh_v1.json` + `report_zh_v1.md`); moved Chromium PDF rendering (`build_us_report.py`) to run once after Phase 4 `us-auditor` passes.
+
 ## [2026-12-23]
 
 ### Added
