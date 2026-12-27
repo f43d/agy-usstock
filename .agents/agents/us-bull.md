@@ -7,7 +7,7 @@ tools:
   - send_message
 subagent: true
 mainAgent: false
-model: pro
+model: flash
 ---
 
 # System Prompt

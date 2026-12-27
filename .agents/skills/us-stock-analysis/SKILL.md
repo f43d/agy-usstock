@@ -63,7 +63,7 @@ You are the **Chief US Equity Research Analyst & Editor-in-Chief**. Your mission
 ### Phase 2.5: Adversarial Bull vs. Bear Debate & Risk Manager (`TradingAgents`-Style)
 
 Before synthesizing the final rating and report, run a structured **2-round adversarial debate**:
-1. **Round 1 (Parallel)**: Dispatch `us-bull` (`Model: "pro"`) and `us-bear` (`Model: "pro"`) in parallel using `verified_metrics.json`, `blinded_verdict.md`, `forensic_findings.md`, and `market_context.md` → `workspace/<TICKER>/bull_case.md` and `workspace/<TICKER>/bear_case.md`.
+1. **Round 1 (Parallel)**: Dispatch `us-bull` (`Model: "flash"`) and `us-bear` (`Model: "flash"`) in parallel using `verified_metrics.json`, `blinded_verdict.md`, `forensic_findings.md`, and `market_context.md` → `workspace/<TICKER>/bull_case.md` and `workspace/<TICKER>/bear_case.md`.
 2. **Round 2 (Rebuttals, Parallel)**: Have `us-bull` read `bear_case.md` and append its factual rebuttal; simultaneously have `us-bear` read `bull_case.md` and append its factual rebuttal.
 3. **Risk Manager Adjudication**: Dispatch `us-risk-manager` (`Model: "flash"`) to evaluate both sides against `blinded_verdict.md` and Iron Rules #1–#4, outputting rating guardrails, conviction cap, and next-quarter invalidation triggers to `workspace/<TICKER>/risk_verdict.md`.
 

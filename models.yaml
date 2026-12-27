@@ -14,10 +14,10 @@ subagents:
     model: flash
     role: US Market Data, Peer Valuation & Catalyst Specialist
   us-bull:
-    model: pro
+    model: flash
     role: Adversarial Bull-Case Researcher (TradingAgents-style Debate)
   us-bear:
-    model: pro
+    model: flash
     role: Adversarial Bear-Case Researcher (TradingAgents-style Debate)
   us-risk-manager:
     model: flash
