@@ -6,6 +6,10 @@ A standalone, zero-hallucination US equity research and quantitative screening s
 
 Simply say: **"Analyze US stock AAPL"** (or any US ticker / company name, or `/us-stock-analysis`). Full Phase 0–5 SOP lives in `.agents/skills/us-stock-analysis/SKILL.md`.
 
+- **Optional Split Workflow (quota-saving):**
+  - Say **"Draft \<TICKER\>"** (or **"Draft US stock \<TICKER\>"**) in Gemini Tasks (Web) or any runner → automatically follow `DRAFT_SOP.md` (Phase 0–3 draft only, pushed to `draft/<TICKER>`).
+  - Say **"Finalize \<TICKER\>"** (or `/finalize-report <TICKER>`) in Antigravity → follow `.agents/skills/finalize-report/SKILL.md` (Phase 4 independent audit + Phase 5 A4 PDF & Drive archive).
+
 ## Repository Structure
 
 - `.agents/rules/us-iron-rules.md` — Six non-negotiable US forensic & deterministic math rules
