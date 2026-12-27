@@ -44,3 +44,11 @@
 - **Alternatives rejected**: Subscribing to paid data APIs (FMP/Polygon/OpenBB Pro); keeping single-pass narrative synthesis without blinded numeric anchoring.
 - **Consequence**: Proven on `ORCL` FY2026 (`58/100` blinded → `64/100` Hold after debate; live `5.01%` `^TNX`; `$122.34B` long-term notes accurately captured). Slight increase in Phase 2/2.5 workspace files (`blinded_*`, `bull_case.md`, `bear_case.md`, `risk_verdict.md`).
 - **Cost to revisit**: Low — all additions are modular scripts and Markdown agent prompts.
+
+## 2026-12-27 — Quota-Efficient Subagent Tiering, Optional Split Workflow & Parallel Pipeline
+
+- **Decision**: (1) Pin only `us-forensic` to `pro` and route `us-bull`/`us-bear` to `flash` (matching `agy-zhangstock`); (2) add an optional 2-stage split workflow (`Draft <TICKER>` via `DRAFT_SOP.md` in Gemini Tasks Web → `Finalize <TICKER>` via `finalize-report` skill in Antigravity); (3) parallelize Phase 1 (`us-extractor` + `us-market`), Phase 3 (`charts_zh_v1.json` + `report_zh_v1.md`), and defer Chromium PDF rendering until after Phase 4 audit passes.
+- **Context**: Sequential subagents, 4 `pro` runs per report, and pre-audit Chromium builds caused ~30 min runtimes and heavy Google AI Pro quota burn. Gemini Web (`Tasks`) uses a separate quota pool from Antigravity.
+- **Alternatives rejected**: Moving entirely to Gemini Tasks (loses isolated read-only `us-auditor` and headless Chrome A4 PDF fidelity); removing the Bull/Bear debate entirely.
+- **Consequence**: Default `"Analyze US stock <TICKER>"` remains simplest and highest quality for single stocks, while running ~2× faster; split mode provides zero-copy-paste overflow when Antigravity quota is tight.
+- **Cost to revisit**: Low — purely Markdown SOPs and agent frontmatter.
