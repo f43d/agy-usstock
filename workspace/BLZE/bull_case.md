@@ -1,0 +1,18 @@
+# Adversarial Debate — Bull Case (`us-bull`): Backblaze, Inc. (NASDAQ: BLZE)
+
+## Round 1: Core Bull Thesis (AI Capacity-Tier Breakout at a Reset Valuation)
+1. **Structural AI & Neocloud Inflection Validated by CoreWeave (`$335.1M` TCV)**:
+   - Backblaze has transitioned from a niche SMB backup vendor into an essential "capacity tier" for AI infrastructure and neoclouds. In June 2026, it signed a 5- and 7-year Master Strategic Agreement with **CoreWeave** totaling **`$335.1M`** in estimated TCV (net ~`$313.4M` after `$21.7M` customer warrants)—nearly **2x** Backblaze's entire FY2026 guided revenue (`$177.8M–$178.2M`).
+   - Q3 2026 proved broad-based momentum beyond a single deal: B2 Cloud Storage revenue jumped **`+47%` YoY** to `$30.5M` (`+35%` organic excluding the May 1, 2026 price hike from `$6.00` to `$6.95`/TB), B2 ARR surged **`+53%` YoY** to `$126.8M`, B2 NRR held at **`115%`**, and `$50K+` ARR customers grew **`+109%` YoY** to `$50M` (with four `$500K+` ARR deals closed in Q3 alone).
+2. **Sharp Operating Leverage & Margin Expansion**:
+   - From FY2022 to FY2025, GAAP Gross Margin expanded `+9.38 pp` (`51.51%` → `60.89%`) and reached **`64%`** in Q3 2026. GAAP operating margin improved `+40.30 pp` (`-56.50%` → `-16.20%` in FY25, and `-3.0%` in Q3 2026 with GAAP net loss narrowing to just `-$2.36M`).
+   - Adjusted EBITDA margin expanded `+1,000 bps` YoY to **`33%`** (`$15.2M`) in Q3 2026, prompting management to raise FY2026 Adjusted EBITDA margin guidance to **`30%–31%`** and signal `40%+` B2 growth in 2027. Novy-Marx Gross Profitability rose steadily from `28.77%` (FY22) to `46.29%` (FY25), and `ROIIC` reached `+101.27%`.
+3. **Zero-Coupon Fortress Balance Sheet (`$230.2M` Cash, No Near-Term Maturity)**:
+   - The August 2026 issuance of `$201.25M` in **0.00% Convertible Senior Notes due 2031** (plus upsizing the Citizens Bank revolver to `$50M` due 2030) lifted cash and marketable securities to **`$230.2M`** with zero cash coupon burden. Capped calls protect shareholders against conversion dilution up to **`$33.76`/share**—more than `3.2x` the current `$10.45` stock price.
+4. **Attractive Relative Multiple After `-56%` Pullback**:
+   - At `US$10.45` (`$660.4M` Market Cap, `$717.5M` EV), BLZE trades at `4.33x` EV/Revenue and `33.71x` Forward P/E (P50 vs. peer median `34.44x`), substantially cheaper than high-growth cloud infrastructure peers DigitalOcean (`DOCN`, `9.96x` EV/Rev, `42.05x` Fwd P/E) and Cloudflare (`NET`, `51.90x` EV/Rev, `212.36x` Fwd P/E), despite accelerating to `26%` overall (`47%` B2) revenue growth.
+
+## Round 2: Factual Rebuttal to Bear Case
+- **On Finance Leases & FY2026 CapEx (`55%–65%` of Revenue)**: Elevated 2026 PP&E additions are **contract-backed growth CapEx** (specifically for CoreWeave and enterprise AI commitments), not unrecoverable maintenance burn. Zero-coupon 2031 converts were raised precisely to fund these contracted deployments without distressed equity issuance.
+- **On Useful-Life Extension (`3–5y → 6y`)**: Backblaze publishes the industry's largest open Drive Stats dataset (`96%` of new drives are 20TB+ enterprise HDDs), demonstrating multi-year durability; hyperscalers (AWS, Microsoft, Google) all adopted 5–6 year server/storage useful lives. Even excluding depreciation timing, **cash OCF** surged `+88.28%` in FY25 (`$23.54M`) and `+60.1%` in 9M 2026 (`$22.79M`).
+- **On SBC & Dilution**: While FY25 diluted shares jumped `+29.09%` due to the 2024 follow-on equity offering, SBC as a % of revenue has already declined from `24.68%` (FY23) to `18.13%` (FY25). As revenue scales past `$220M+` in 2027, operating leverage will compress SBC % of revenue below `15%` and push `FCF − SBC` toward breakeven.

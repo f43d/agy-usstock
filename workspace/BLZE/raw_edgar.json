@@ -1,0 +1,362 @@
+{
+  "meta": {
+    "ticker": "BLZE",
+    "company_name": "Backblaze, Inc.",
+    "cik": "0001462056",
+    "market": "US",
+    "accounting_standard": "US GAAP",
+    "sector_module": "non_financial",
+    "currency": "USD",
+    "extracted_utc": "2026-12-27T09:58:30Z",
+    "filings": {
+      "latest_10k": {
+        "filing_date": "2026-03-10",
+        "accession_no": "0001628280-26-016395",
+        "report_date": "2025-12-31"
+      },
+      "latest_10q": {
+        "filing_date": "2026-11-02",
+        "accession_no": "0001628280-26-068869",
+        "report_date": "2026-09-30"
+      }
+    },
+    "recent_form4": [
+      {
+        "filing_date": "2026-11-23",
+        "accession_no": "0001924949-26-000005"
+      },
+      {
+        "filing_date": "2026-11-23",
+        "accession_no": "0001857850-26-000004"
+      },
+      {
+        "filing_date": "2026-08-24",
+        "accession_no": "0001628280-26-058708"
+      },
+      {
+        "filing_date": "2026-08-24",
+        "accession_no": "0001628280-26-058707"
+      },
+      {
+        "filing_date": "2026-06-01",
+        "accession_no": "0001628280-26-039496"
+      },
+      {
+        "filing_date": "2026-06-01",
+        "accession_no": "0001628280-26-039495"
+      },
+      {
+        "filing_date": "2026-06-01",
+        "accession_no": "0001628280-26-039494"
+      },
+      {
+        "filing_date": "2026-06-01",
+        "accession_no": "0001628280-26-039493"
+      },
+      {
+        "filing_date": "2026-05-26",
+        "accession_no": "0001628280-26-038269"
+      },
+      {
+        "filing_date": "2026-05-21",
+        "accession_no": "0001628280-26-037510"
+      }
+    ]
+  },
+  "periods": [
+    {
+      "period_id": "FY2022",
+      "period_type": "FY",
+      "period_end": "2022-12-31",
+      "filing_date": "2023-03-31",
+      "fiscal_year": 2023,
+      "unit_multiplier": 1.0,
+      "income_statement": {
+        "revenue": 85155000.0,
+        "cost_of_revenue": 41292000.0,
+        "gross_profit": 43863000.0,
+        "rd_expense": 33107000.0,
+        "sga_expense": 23470000.0,
+        "operating_income": -48113000.0,
+        "interest_expense": 4289000.0,
+        "pretax_income": -51437000.0,
+        "tax_expense": -39000.0,
+        "net_income": -51398000.0,
+        "diluted_shares": 31662301.0
+      },
+      "balance_sheet": {
+        "cash_and_equivalents": 6690000.0,
+        "accounts_receivable": 856000.0,
+        "current_assets": 74399000.0,
+        "total_assets": 152458000.0,
+        "accounts_payable": 3283000.0,
+        "deferred_revenue_current": 22912000.0,
+        "current_liabilities": 56274000.0,
+        "operating_lease_liability_noncurrent": 5032000.0,
+        "operating_lease_liability_current": 2130000.0,
+        "total_liabilities": 83710000.0,
+        "total_equity": 68748000.0
+      },
+      "cash_flow": {
+        "ocf": -13781000.0,
+        "icf": -73854000.0,
+        "fcf_financing": -6212000.0,
+        "capex": 7349000.0,
+        "depreciation_amortization": 20151000.0,
+        "sbc": 17049000.0
+      },
+      "xbrl_tags_used": {
+        "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "cost_of_revenue": "CostOfRevenue",
+        "gross_profit": "GrossProfit",
+        "rd_expense": "ResearchAndDevelopmentExpense",
+        "sga_expense": "GeneralAndAdministrativeExpense",
+        "operating_income": "OperatingIncomeLoss",
+        "interest_expense": "InterestExpense",
+        "pretax_income": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "tax_expense": "IncomeTaxExpenseBenefit",
+        "net_income": "NetIncomeLoss",
+        "diluted_shares": "WeightedAverageNumberOfDilutedSharesOutstanding",
+        "ocf": "NetCashProvidedByUsedInOperatingActivities",
+        "icf": "NetCashProvidedByUsedInInvestingActivities",
+        "fcf_financing": "NetCashProvidedByUsedInFinancingActivities",
+        "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "depreciation_amortization": "DepreciationDepletionAndAmortization",
+        "sbc": "ShareBasedCompensation",
+        "cash_and_equivalents": "CashAndCashEquivalentsAtCarryingValue",
+        "accounts_receivable": "AccountsReceivableNetCurrent",
+        "current_assets": "AssetsCurrent",
+        "total_assets": "Assets",
+        "accounts_payable": "AccountsPayableCurrent",
+        "deferred_revenue_current": "ContractWithCustomerLiabilityCurrent",
+        "current_liabilities": "LiabilitiesCurrent",
+        "operating_lease_liability_noncurrent": "OperatingLeaseLiabilityNoncurrent",
+        "operating_lease_liability_current": "OperatingLeaseLiabilityCurrent",
+        "total_liabilities": "Liabilities",
+        "total_equity": "StockholdersEquity"
+      }
+    },
+    {
+      "period_id": "FY2023",
+      "period_type": "FY",
+      "period_end": "2023-12-31",
+      "filing_date": "2024-04-01",
+      "fiscal_year": 2025,
+      "unit_multiplier": 1.0,
+      "income_statement": {
+        "revenue": 102019000.0,
+        "cost_of_revenue": 52162000.0,
+        "gross_profit": 49857000.0,
+        "rd_expense": 39527000.0,
+        "sga_expense": 26965000.0,
+        "operating_income": -57905000.0,
+        "interest_expense": 3792000.0,
+        "pretax_income": -59713000.0,
+        "tax_expense": 0.0,
+        "net_income": -59713000.0,
+        "diluted_shares": 36011446.0
+      },
+      "balance_sheet": {
+        "cash_and_equivalents": 12502000.0,
+        "accounts_receivable": 800000.0,
+        "current_assets": 38514000.0,
+        "total_assets": 131687000.0,
+        "accounts_payable": 1973000.0,
+        "deferred_revenue_current": 25976000.0,
+        "current_liabilities": 57087000.0,
+        "operating_lease_liability_noncurrent": 8151000.0,
+        "operating_lease_liability_current": 1878000.0,
+        "total_liabilities": 86749000.0,
+        "total_equity": 44938000.0
+      },
+      "cash_flow": {
+        "ocf": -7350000.0,
+        "icf": 21657000.0,
+        "fcf_financing": -8842000.0,
+        "capex": 5512000.0,
+        "depreciation_amortization": 24912000.0,
+        "sbc": 25177000.0,
+        "buybacks": 0.0
+      },
+      "xbrl_tags_used": {
+        "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "cost_of_revenue": "CostOfRevenue",
+        "gross_profit": "GrossProfit",
+        "rd_expense": "ResearchAndDevelopmentExpense",
+        "sga_expense": "GeneralAndAdministrativeExpense",
+        "operating_income": "OperatingIncomeLoss",
+        "interest_expense": "InterestExpense",
+        "pretax_income": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "tax_expense": "IncomeTaxExpenseBenefit",
+        "net_income": "NetIncomeLoss",
+        "diluted_shares": "WeightedAverageNumberOfDilutedSharesOutstanding",
+        "ocf": "NetCashProvidedByUsedInOperatingActivities",
+        "icf": "NetCashProvidedByUsedInInvestingActivities",
+        "fcf_financing": "NetCashProvidedByUsedInFinancingActivities",
+        "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "depreciation_amortization": "DepreciationDepletionAndAmortization",
+        "sbc": "ShareBasedCompensation",
+        "buybacks": "PaymentsForRepurchaseOfCommonStock",
+        "cash_and_equivalents": "CashAndCashEquivalentsAtCarryingValue",
+        "accounts_receivable": "AccountsReceivableNetCurrent",
+        "current_assets": "AssetsCurrent",
+        "total_assets": "Assets",
+        "accounts_payable": "AccountsPayableCurrent",
+        "deferred_revenue_current": "ContractWithCustomerLiabilityCurrent",
+        "current_liabilities": "LiabilitiesCurrent",
+        "operating_lease_liability_noncurrent": "OperatingLeaseLiabilityNoncurrent",
+        "operating_lease_liability_current": "OperatingLeaseLiabilityCurrent",
+        "total_liabilities": "Liabilities",
+        "total_equity": "StockholdersEquity"
+      }
+    },
+    {
+      "period_id": "FY2024",
+      "period_type": "FY",
+      "period_end": "2024-12-31",
+      "filing_date": "2025-03-11",
+      "fiscal_year": 2025,
+      "unit_multiplier": 1.0,
+      "income_statement": {
+        "revenue": 127628000.0,
+        "cost_of_revenue": 58285000.0,
+        "gross_profit": 69343000.0,
+        "rd_expense": 42098000.0,
+        "sga_expense": 29094000.0,
+        "operating_income": -46289000.0,
+        "pretax_income": -48525000.0,
+        "tax_expense": 6000.0,
+        "net_income": -48531000.0,
+        "diluted_shares": 43543023.0
+      },
+      "balance_sheet": {
+        "cash_and_equivalents": 45776000.0,
+        "short_term_investments": 9139000.0,
+        "accounts_receivable": 1831000.0,
+        "current_assets": 65748000.0,
+        "total_assets": 168558000.0,
+        "accounts_payable": 1459000.0,
+        "deferred_revenue_current": 30407000.0,
+        "current_liabilities": 59803000.0,
+        "operating_lease_liability_noncurrent": 12844000.0,
+        "operating_lease_liability_current": 4026000.0,
+        "total_liabilities": 90936000.0,
+        "total_equity": 77622000.0
+      },
+      "cash_flow": {
+        "ocf": 12505000.0,
+        "icf": -6131000.0,
+        "fcf_financing": 22772000.0,
+        "capex": 1711000.0,
+        "depreciation_amortization": 28328000.0,
+        "sbc": 28628000.0,
+        "buybacks": 0.0
+      },
+      "xbrl_tags_used": {
+        "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "cost_of_revenue": "CostOfRevenue",
+        "gross_profit": "GrossProfit",
+        "rd_expense": "ResearchAndDevelopmentExpense",
+        "sga_expense": "GeneralAndAdministrativeExpense",
+        "operating_income": "OperatingIncomeLoss",
+        "pretax_income": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "tax_expense": "IncomeTaxExpenseBenefit",
+        "net_income": "NetIncomeLoss",
+        "diluted_shares": "WeightedAverageNumberOfDilutedSharesOutstanding",
+        "ocf": "NetCashProvidedByUsedInOperatingActivities",
+        "icf": "NetCashProvidedByUsedInInvestingActivities",
+        "fcf_financing": "NetCashProvidedByUsedInFinancingActivities",
+        "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "depreciation_amortization": "DepreciationDepletionAndAmortization",
+        "sbc": "ShareBasedCompensation",
+        "buybacks": "PaymentsForRepurchaseOfCommonStock",
+        "cash_and_equivalents": "CashAndCashEquivalentsAtCarryingValue",
+        "short_term_investments": "MarketableSecuritiesCurrent",
+        "accounts_receivable": "AccountsReceivableNetCurrent",
+        "current_assets": "AssetsCurrent",
+        "total_assets": "Assets",
+        "accounts_payable": "AccountsPayableCurrent",
+        "deferred_revenue_current": "ContractWithCustomerLiabilityCurrent",
+        "current_liabilities": "LiabilitiesCurrent",
+        "operating_lease_liability_noncurrent": "OperatingLeaseLiabilityNoncurrent",
+        "operating_lease_liability_current": "OperatingLeaseLiabilityCurrent",
+        "total_liabilities": "Liabilities",
+        "total_equity": "StockholdersEquity"
+      }
+    },
+    {
+      "period_id": "FY2025",
+      "period_type": "FY",
+      "period_end": "2025-12-31",
+      "filing_date": "2026-03-10",
+      "fiscal_year": 2025,
+      "unit_multiplier": 1.0,
+      "income_statement": {
+        "revenue": 145835000.0,
+        "cost_of_revenue": 57042000.0,
+        "gross_profit": 88793000.0,
+        "rd_expense": 46109000.0,
+        "sga_expense": 28910000.0,
+        "operating_income": -23623000.0,
+        "pretax_income": -25528000.0,
+        "tax_expense": 84000.0,
+        "net_income": -25612000.0,
+        "diluted_shares": 56209667.0
+      },
+      "balance_sheet": {
+        "cash_and_equivalents": 29182000.0,
+        "short_term_investments": 22199000.0,
+        "accounts_receivable": 3482000.0,
+        "current_assets": 65688000.0,
+        "total_assets": 191826000.0,
+        "accounts_payable": 1588000.0,
+        "deferred_revenue_current": 30498000.0,
+        "current_liabilities": 61618000.0,
+        "operating_lease_liability_noncurrent": 20166000.0,
+        "operating_lease_liability_current": 5253000.0,
+        "total_liabilities": 108605000.0,
+        "total_equity": 83221000.0
+      },
+      "cash_flow": {
+        "ocf": 23544000.0,
+        "icf": -25340000.0,
+        "fcf_financing": -14798000.0,
+        "capex": 4694000.0,
+        "depreciation_amortization": 25591000.0,
+        "sbc": 26436000.0,
+        "buybacks": 1983000.0
+      },
+      "xbrl_tags_used": {
+        "revenue": "RevenueFromContractWithCustomerExcludingAssessedTax",
+        "cost_of_revenue": "CostOfRevenue",
+        "gross_profit": "GrossProfit",
+        "rd_expense": "ResearchAndDevelopmentExpense",
+        "sga_expense": "GeneralAndAdministrativeExpense",
+        "operating_income": "OperatingIncomeLoss",
+        "pretax_income": "IncomeLossFromContinuingOperationsBeforeIncomeTaxesExtraordinaryItemsNoncontrollingInterest",
+        "tax_expense": "IncomeTaxExpenseBenefit",
+        "net_income": "NetIncomeLoss",
+        "diluted_shares": "WeightedAverageNumberOfDilutedSharesOutstanding",
+        "ocf": "NetCashProvidedByUsedInOperatingActivities",
+        "icf": "NetCashProvidedByUsedInInvestingActivities",
+        "fcf_financing": "NetCashProvidedByUsedInFinancingActivities",
+        "capex": "PaymentsToAcquirePropertyPlantAndEquipment",
+        "depreciation_amortization": "DepreciationDepletionAndAmortization",
+        "sbc": "ShareBasedCompensation",
+        "buybacks": "PaymentsForRepurchaseOfCommonStock",
+        "cash_and_equivalents": "CashAndCashEquivalentsAtCarryingValue",
+        "short_term_investments": "MarketableSecuritiesCurrent",
+        "accounts_receivable": "AccountsReceivableNetCurrent",
+        "current_assets": "AssetsCurrent",
+        "total_assets": "Assets",
+        "accounts_payable": "AccountsPayableCurrent",
+        "deferred_revenue_current": "ContractWithCustomerLiabilityCurrent",
+        "current_liabilities": "LiabilitiesCurrent",
+        "operating_lease_liability_noncurrent": "OperatingLeaseLiabilityNoncurrent",
+        "operating_lease_liability_current": "OperatingLeaseLiabilityCurrent",
+        "total_liabilities": "Liabilities",
+        "total_equity": "StockholdersEquity"
+      }
+    }
+  ]
+}

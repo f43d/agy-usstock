@@ -1,0 +1,699 @@
+{
+  "fig1": {
+    "height": 240,
+    "title": "圖 1｜兩大核心業務營收結構：B2 雲端儲存高速崛起（百萬美元）",
+    "tell": "B2 雲端儲存已成為絕對成長引擎：2025 全年佔比 54.8%（79.9 百萬美元），2026 年 7–9 月單季衝上 30.5 百萬美元（按年 +47%），佔單季總收入逾 65%，電腦備份則呈現溫和負成長。",
+    "source": "資料來源：Backblaze 2025 全年業績公告（2026-02-23）與 2026 年第三季 10-Q／8-K（2026-11-02）。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "legend": {
+        "data": [
+          "B2 雲端儲存（百萬美元）",
+          "電腦備份（百萬美元）"
+        ],
+        "top": 0,
+        "textStyle": {
+          "fontSize": 10
+        }
+      },
+      "grid": {
+        "left": 54,
+        "right": 18,
+        "top": 34,
+        "bottom": 28
+      },
+      "xAxis": {
+        "type": "category",
+        "data": [
+          "2025 全年",
+          "2025 年 10–12 月",
+          "2026 年 7–9 月"
+        ],
+        "axisLabel": {
+          "fontSize": 10
+        }
+      },
+      "yAxis": {
+        "type": "value",
+        "name": "百萬美元",
+        "nameTextStyle": {
+          "fontSize": 9
+        },
+        "axisLabel": {
+          "fontSize": 9
+        },
+        "max": 100
+      },
+      "series": [
+        {
+          "name": "B2 雲端儲存（百萬美元）",
+          "type": "bar",
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            79.9,
+            21.3,
+            30.5
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 9
+          }
+        },
+        {
+          "name": "電腦備份（百萬美元）",
+          "type": "bar",
+          "itemStyle": {
+            "color": "#12B5CB"
+          },
+          "data": [
+            65.9,
+            16.5,
+            16.2
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 9
+          }
+        }
+      ]
+    }
+  },
+  "fig2": {
+    "height": 300,
+    "title": "圖 2｜Backblaze 四年收入、毛利、營業利潤與利潤率演進（2022–2025 全年）",
+    "tell": "上半圖：總收入由 2022 年 85.16 百萬美元穩步增至 2025 年 145.84 百萬美元，GAAP 營業虧損大幅收斂至 -23.62 百萬美元；下半圖：毛利率跳升至 60.89%，營業利潤率由 -56.50% 大幅修復至 -16.20%。",
+    "source": "資料來源：Backblaze 2025 財年 Form 10-K（2026 年 3 月 10 日申報）；workspace/BLZE/verified_metrics.json。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "legend": [
+        {
+          "data": [
+            "總收入（百萬美元）",
+            "毛利（百萬美元）",
+            "營業利潤（百萬美元）"
+          ],
+          "top": 0,
+          "textStyle": {
+            "fontSize": 10
+          }
+        },
+        {
+          "data": [
+            "毛利率（%）",
+            "營業利潤率（%）"
+          ],
+          "top": "53%",
+          "textStyle": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "grid": [
+        {
+          "left": 54,
+          "right": 18,
+          "top": 28,
+          "height": "34%"
+        },
+        {
+          "left": 54,
+          "right": 18,
+          "top": "63%",
+          "height": "26%"
+        }
+      ],
+      "xAxis": [
+        {
+          "type": "category",
+          "gridIndex": 0,
+          "data": [
+            "2022 全年",
+            "2023 全年",
+            "2024 全年",
+            "2025 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        },
+        {
+          "type": "category",
+          "gridIndex": 1,
+          "data": [
+            "2022 全年",
+            "2023 全年",
+            "2024 全年",
+            "2025 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "yAxis": [
+        {
+          "type": "value",
+          "gridIndex": 0,
+          "name": "百萬美元",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "min": -70,
+          "max": 170
+        },
+        {
+          "type": "value",
+          "gridIndex": 1,
+          "name": "%",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "min": -70,
+          "max": 75
+        }
+      ],
+      "series": [
+        {
+          "name": "總收入（百萬美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            85.16,
+            102.02,
+            127.63,
+            145.84
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 9
+          }
+        },
+        {
+          "name": "毛利（百萬美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#12B5CB"
+          },
+          "data": [
+            43.86,
+            49.86,
+            69.34,
+            88.79
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 9
+          }
+        },
+        {
+          "name": "營業利潤（百萬美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#FA903E"
+          },
+          "data": [
+            -48.11,
+            -57.91,
+            -46.29,
+            -23.62
+          ],
+          "label": {
+            "show": true,
+            "position": "bottom",
+            "fontSize": 9
+          }
+        },
+        {
+          "name": "毛利率（%）",
+          "type": "line",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "lineStyle": {
+            "width": 2
+          },
+          "data": [
+            51.51,
+            48.87,
+            54.33,
+            60.89
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 9,
+            "formatter": "{c}%"
+          }
+        },
+        {
+          "name": "營業利潤率（%）",
+          "type": "line",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "itemStyle": {
+            "color": "#D93025"
+          },
+          "lineStyle": {
+            "width": 2
+          },
+          "data": [
+            -56.5,
+            -56.76,
+            -36.27,
+            -16.2
+          ],
+          "label": {
+            "show": true,
+            "position": "bottom",
+            "fontSize": 9,
+            "formatter": "{c}%"
+          }
+        }
+      ]
+    }
+  },
+  "fig3": {
+    "height": 240,
+    "title": "圖 3｜資產負債表流動性與租賃債務演進（2022–2025 全年，百萬美元）",
+    "tell": "2024 年公開增發令帳面現金躍升至 54.91 百萬美元，2025 年底維持 25.96 百萬美元淨現金；惟須留意 2026 年 8 月發行 201.25 百萬美元可轉債後，帳面現金與長期負債同步擴增至逾 2 億美元級別。",
+    "source": "資料來源：Backblaze 2025 財年 Form 10-K；workspace/BLZE/verified_metrics.json。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "legend": {
+        "data": [
+          "現金及短期投資（百萬美元）",
+          "含租賃總債務（百萬美元）",
+          "淨債務（負值為淨現金）"
+        ],
+        "top": 0,
+        "textStyle": {
+          "fontSize": 10
+        }
+      },
+      "grid": {
+        "left": 54,
+        "right": 18,
+        "top": 34,
+        "bottom": 28
+      },
+      "xAxis": {
+        "type": "category",
+        "data": [
+          "2022 全年",
+          "2023 全年",
+          "2024 全年",
+          "2025 全年"
+        ],
+        "axisLabel": {
+          "fontSize": 10
+        }
+      },
+      "yAxis": {
+        "type": "value",
+        "name": "百萬美元",
+        "nameTextStyle": {
+          "fontSize": 9
+        },
+        "axisLabel": {
+          "fontSize": 9
+        },
+        "min": -50,
+        "max": 70
+      },
+      "series": [
+        {
+          "name": "現金及短期投資（百萬美元）",
+          "type": "bar",
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            6.69,
+            12.5,
+            54.91,
+            51.38
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 9
+          }
+        },
+        {
+          "name": "含租賃總債務（百萬美元）",
+          "type": "bar",
+          "itemStyle": {
+            "color": "#FA903E"
+          },
+          "data": [
+            7.16,
+            10.03,
+            16.87,
+            25.42
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 9
+          }
+        },
+        {
+          "name": "淨債務（負值為淨現金）",
+          "type": "bar",
+          "itemStyle": {
+            "color": "#1E8E3E"
+          },
+          "data": [
+            0.47,
+            -2.47,
+            -38.05,
+            -25.96
+          ],
+          "label": {
+            "show": true,
+            "position": "bottom",
+            "fontSize": 9
+          }
+        }
+      ]
+    }
+  },
+  "fig4": {
+    "height": 300,
+    "title": "圖 4｜現金流品質、股權激勵（SBC）與股本稀釋軌跡（2022–2025 全年）",
+    "tell": "上半圖：2025 年經營現金流躍升至 23.54 百萬美元、帳面 FCF 達 18.85 百萬美元，但扣除 26.44 百萬美元 SBC 後真實 FCF 仍為 -7.59 百萬美元；下半圖：稀釋股數三年暴增 77.5% 至 56.21 百萬股。",
+    "source": "資料來源：Backblaze 2025 財年 Form 10-K；workspace/BLZE/verified_metrics.json。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "legend": [
+        {
+          "data": [
+            "經營現金流（百萬美元）",
+            "帳面 FCF（百萬美元）",
+            "股權激勵 SBC（百萬美元）",
+            "真實 FCF（FCF−SBC）"
+          ],
+          "top": 0,
+          "textStyle": {
+            "fontSize": 9
+          }
+        },
+        {
+          "data": [
+            "稀釋加權股數（百萬股）"
+          ],
+          "top": "53%",
+          "textStyle": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "grid": [
+        {
+          "left": 54,
+          "right": 18,
+          "top": 28,
+          "height": "34%"
+        },
+        {
+          "left": 54,
+          "right": 18,
+          "top": "63%",
+          "height": "26%"
+        }
+      ],
+      "xAxis": [
+        {
+          "type": "category",
+          "gridIndex": 0,
+          "data": [
+            "2022 全年",
+            "2023 全年",
+            "2024 全年",
+            "2025 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        },
+        {
+          "type": "category",
+          "gridIndex": 1,
+          "data": [
+            "2022 全年",
+            "2023 全年",
+            "2024 全年",
+            "2025 全年"
+          ],
+          "axisLabel": {
+            "fontSize": 10
+          }
+        }
+      ],
+      "yAxis": [
+        {
+          "type": "value",
+          "gridIndex": 0,
+          "name": "百萬美元",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "min": -45,
+          "max": 35
+        },
+        {
+          "type": "value",
+          "gridIndex": 1,
+          "name": "百萬股",
+          "nameTextStyle": {
+            "fontSize": 9
+          },
+          "axisLabel": {
+            "fontSize": 9
+          },
+          "min": 20,
+          "max": 65
+        }
+      ],
+      "series": [
+        {
+          "name": "經營現金流（百萬美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            -13.78,
+            -7.35,
+            12.51,
+            23.54
+          ]
+        },
+        {
+          "name": "帳面 FCF（百萬美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#12B5CB"
+          },
+          "data": [
+            -21.13,
+            -12.86,
+            10.79,
+            18.85
+          ]
+        },
+        {
+          "name": "股權激勵 SBC（百萬美元）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#FA903E"
+          },
+          "data": [
+            17.05,
+            25.18,
+            28.63,
+            26.44
+          ]
+        },
+        {
+          "name": "真實 FCF（FCF−SBC）",
+          "type": "bar",
+          "xAxisIndex": 0,
+          "yAxisIndex": 0,
+          "itemStyle": {
+            "color": "#D93025"
+          },
+          "data": [
+            -38.18,
+            -38.04,
+            -17.83,
+            -7.59
+          ]
+        },
+        {
+          "name": "稀釋加權股數（百萬股）",
+          "type": "line",
+          "xAxisIndex": 1,
+          "yAxisIndex": 1,
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "lineStyle": {
+            "width": 2
+          },
+          "data": [
+            31.66,
+            36.01,
+            43.54,
+            56.21
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 9
+          }
+        }
+      ]
+    }
+  },
+  "fig5": {
+    "height": 240,
+    "title": "圖 5｜美股雲端儲存與基礎設施同業自由現金流收益率對比（%）",
+    "tell": "Backblaze 帳面自由現金流收益率為 2.85%（第 50.0 百分位），略低於同業中位數 3.49%，遠不及成熟現金牛 Dropbox（9.83%）與 Box（6.07%），但高於高成長基建股 DigitalOcean（0.90%）與 Cloudflare（0.56%）。",
+    "source": "資料來源：workspace/BLZE/market_context.json（2026-12-24 收盤）與 verified_metrics.json。",
+    "option": {
+      "tooltip": {
+        "trigger": "axis",
+        "axisPointer": {
+          "type": "shadow"
+        }
+      },
+      "grid": {
+        "left": 54,
+        "right": 24,
+        "top": 28,
+        "bottom": 28
+      },
+      "xAxis": {
+        "type": "category",
+        "data": [
+          "DBX（Dropbox）",
+          "BOX（Box）",
+          "BLZE（Backblaze）",
+          "DOCN（DigitalOcean）",
+          "NET（Cloudflare）"
+        ],
+        "axisLabel": {
+          "fontSize": 9
+        }
+      },
+      "yAxis": {
+        "type": "value",
+        "name": "%",
+        "nameTextStyle": {
+          "fontSize": 9
+        },
+        "axisLabel": {
+          "fontSize": 9
+        },
+        "max": 12
+      },
+      "series": [
+        {
+          "name": "自由現金流收益率（%）",
+          "type": "bar",
+          "itemStyle": {
+            "color": "#1A73E8"
+          },
+          "data": [
+            9.83,
+            6.07,
+            {
+              "value": 2.85,
+              "itemStyle": {
+                "color": "#FA903E"
+              }
+            },
+            0.9,
+            0.56
+          ],
+          "label": {
+            "show": true,
+            "position": "top",
+            "fontSize": 9,
+            "formatter": "{c}%"
+          },
+          "markLine": {
+            "silent": true,
+            "symbol": "none",
+            "lineStyle": {
+              "type": "dashed",
+              "color": "#6B7280"
+            },
+            "label": {
+              "formatter": "同業中位數 3.49%",
+              "position": "insideEndTop",
+              "fontSize": 9
+            },
+            "data": [
+              {
+                "yAxis": 3.49
+              }
+            ]
+          }
+        }
+      ]
+    }
+  }
+}
