@@ -5,7 +5,7 @@ US Market Data, Peer Multiples & 10Y Treasury Risk-Free Rate Fetcher ($0 cost)
   1. FRED public CSV (DGS10, no API key)
   2. Optional FRED API JSON (if FRED_API_KEY env var is set)
   3. Live Yahoo Finance ^TNX (Close / 10 for %, / 1000 for decimal)
-  4. Hardcoded 4.25% fallback only if all live sources fail
+  4. Hardcoded 4.25% fallback only if all live sources fail (blocked unless --allow-degraded)
 
 Usage:
   uv run --python 3.12 --with yfinance python3 scripts/fetch_us_market.py \
@@ -18,14 +18,23 @@ import io
 import json
 import os
 import sys
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
+
+_SCRIPT_DIR = Path(__file__).resolve().parent
+if str(_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_DIR))
+
+import data_guard
 
 FRED_DGS10_CSV_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10"
 FRED_DGS10_API_URL = "https://api.stlouisfed.org/fred/series/observations"
+DEFAULT_CALENDAR_PATH = _SCRIPT_DIR / "calendars" / "nyse_nasdaq.csv"
+PRICE_ADJUSTMENT_BASIS = "split_dividend_adjusted"
 
 
 def _safe_float(val: Any) -> Optional[float]:
@@ -38,7 +47,89 @@ def _safe_float(val: Any) -> Optional[float]:
         return None
 
 
-def fetch_10y_treasury_yield(yf_mod: Any = None) -> Dict[str, Any]:
+def _parse_now_utc(raw: Optional[str]) -> datetime:
+    if not raw:
+        return datetime.now(timezone.utc)
+    s = raw.strip()
+    if s.endswith("Z"):
+        s = s[:-1] + "+00:00"
+    parsed = datetime.fromisoformat(s)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def _http_get_with_retry(
+    url: str,
+    headers: Optional[Dict[str, str]] = None,
+    expect_json: bool = False,
+    timeout: int = 10,
+) -> Tuple[bytes, int, str]:
+    """Fetch URL with data_guard.fetch_with_retry and fail fast on empty/HTML payloads (Drill C)."""
+    req_headers = headers or {"User-Agent": "agy-usstock/1.1"}
+
+    def _do_fetch() -> Tuple[bytes, int, str]:
+        req = urllib.request.Request(url, headers=req_headers)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                raw_bytes = resp.read()
+                status = getattr(resp, "status", None)
+                if status is None and hasattr(resp, "getcode"):
+                    status = resp.getcode()
+                status = int(status or 200)
+                ctype = ""
+                if hasattr(resp, "headers") and resp.headers is not None:
+                    ctype = resp.headers.get("Content-Type", "") or ""
+        except urllib.error.HTTPError as exc:
+            body = b""
+            try:
+                body = exc.read() or b""
+            except Exception:
+                pass
+            ctype = ""
+            if getattr(exc, "headers", None) is not None:
+                ctype = exc.headers.get("Content-Type", "") or ""
+            head = body[:512].lstrip().lower()
+            if (
+                "text/html" in ctype.lower()
+                or head.startswith(b"<!doctype html")
+                or head.startswith(b"<html")
+                or b"<html" in head
+            ):
+                raise data_guard.NonRetryableFetchError(
+                    f"html_payload_instead_of_data:http_{exc.code}"
+                ) from exc
+            raise
+
+        if not raw_bytes or not raw_bytes.strip():
+            raise data_guard.NonRetryableFetchError("empty_payload")
+
+        head = raw_bytes[:512].lstrip().lower()
+        if (
+            expect_json
+            or "text/html" in ctype.lower()
+            or head.startswith((b"<!doctype html", b"<html", b"[", b"{"))
+            or b"<html" in head
+        ):
+            check = data_guard.validate_payload_and_schema(
+                raw_bytes,
+                content_type=ctype or ("application/json" if expect_json else "text/plain"),
+                required_fields=("observations",) if expect_json else (),
+            )
+            if not check["is_valid"]:
+                raise data_guard.NonRetryableFetchError(",".join(check["errors"]))
+            if not expect_json and raw_bytes.strip() in (b"[]", b"{}"):
+                raise data_guard.NonRetryableFetchError("empty_json_container")
+
+        return raw_bytes, status, ctype
+
+    return data_guard.fetch_with_retry(_do_fetch)
+
+
+def fetch_10y_treasury_yield(
+    yf_mod: Any = None,
+    raw_captures: Optional[List[Dict[str, Any]]] = None,
+) -> Dict[str, Any]:
     """
     Fetch latest US 10-Year Treasury Yield with 4-tier cascade:
       1. FRED DGS10 public CSV
@@ -47,12 +138,23 @@ def fetch_10y_treasury_yield(yf_mod: Any = None) -> Dict[str, Any]:
       4. Hardcoded 4.25% fallback
     """
     errors: List[str] = []
+    non_retryable_errors: List[str] = []
 
     # Tier 1: FRED public CSV (no API key)
     try:
-        req = urllib.request.Request(FRED_DGS10_CSV_URL, headers={"User-Agent": "agy-usstock/1.1"})
-        with urllib.request.urlopen(req, timeout=10) as resp:
-            text = resp.read().decode("utf-8")
+        req_headers = {"User-Agent": "agy-usstock/1.1"}
+        raw_bytes, status, ctype = _http_get_with_retry(
+            FRED_DGS10_CSV_URL, headers=req_headers, expect_json=False, timeout=10
+        )
+        if raw_captures is not None:
+            raw_captures.append({
+                "source_name": "fred_dgs10_csv",
+                "raw_bytes": raw_bytes,
+                "http_status": status,
+                "url": FRED_DGS10_CSV_URL,
+                "headers": req_headers,
+            })
+        text = raw_bytes.decode("utf-8")
         reader = csv.DictReader(io.StringIO(text))
         latest_date, latest_val = None, None
         for row in reader:
@@ -66,10 +168,15 @@ def fetch_10y_treasury_yield(yf_mod: Any = None) -> Dict[str, Any]:
                 "risk_free_rate_pct": round(latest_val * 100.0, 2),
                 "as_of_date": latest_date,
                 "source": "FRED DGS10 CSV (10Y US Treasury)",
+                "is_fallback": False,
             }
         errors.append("FRED CSV empty")
+    except data_guard.NonRetryableFetchError as exc:
+        msg = data_guard.redact_secrets(str(exc))
+        errors.append(f"FRED CSV: {msg}")
+        non_retryable_errors.append(f"fred_csv:{msg}")
     except Exception as exc:
-        errors.append(f"FRED CSV: {exc}")
+        errors.append(f"FRED CSV: {data_guard.redact_secrets(str(exc))}")
 
     # Tier 2: Optional FRED_API_KEY JSON endpoint
     fred_api_key = os.environ.get("FRED_API_KEY", "").strip()
@@ -82,12 +189,20 @@ def fetch_10y_treasury_yield(yf_mod: Any = None) -> Dict[str, Any]:
                 "sort_order": "desc",
                 "limit": 10,
             })
-            req = urllib.request.Request(
-                f"{FRED_DGS10_API_URL}?{params}",
-                headers={"User-Agent": "agy-usstock/1.1"},
+            api_url = f"{FRED_DGS10_API_URL}?{params}"
+            req_headers = {"User-Agent": "agy-usstock/1.1"}
+            raw_bytes, status, ctype = _http_get_with_retry(
+                api_url, headers=req_headers, expect_json=True, timeout=10
             )
-            with urllib.request.urlopen(req, timeout=10) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
+            if raw_captures is not None:
+                raw_captures.append({
+                    "source_name": "fred_dgs10_api",
+                    "raw_bytes": raw_bytes,
+                    "http_status": status,
+                    "url": api_url,
+                    "headers": req_headers,
+                })
+            data = json.loads(raw_bytes.decode("utf-8"))
             for obs in data.get("observations", []):
                 val_str = (obs.get("value") or "").strip()
                 if val_str and val_str != ".":
@@ -97,10 +212,15 @@ def fetch_10y_treasury_yield(yf_mod: Any = None) -> Dict[str, Any]:
                         "risk_free_rate_pct": round(latest_val * 100.0, 2),
                         "as_of_date": obs.get("date"),
                         "source": "FRED DGS10 API (10Y US Treasury)",
+                        "is_fallback": False,
                     }
             errors.append("FRED API empty")
+        except data_guard.NonRetryableFetchError as exc:
+            msg = data_guard.redact_secrets(str(exc))
+            errors.append(f"FRED API: {msg}")
+            non_retryable_errors.append(f"fred_api:{msg}")
         except Exception as exc:
-            errors.append(f"FRED API: {exc}")
+            errors.append(f"FRED API: {data_guard.redact_secrets(str(exc))}")
 
     # Tier 3: Live Yahoo Finance ^TNX (CBOE 10-Year Treasury Yield Index = yield% * 10)
     if yf_mod is not None:
@@ -108,6 +228,8 @@ def fetch_10y_treasury_yield(yf_mod: Any = None) -> Dict[str, Any]:
             tnx = yf_mod.Ticker("^TNX")
             hist = tnx.history(period="5d")
             if hist is not None and not hist.empty:
+                if hasattr(hist, "columns") and "Close" not in hist.columns:
+                    raise data_guard.NonRetryableFetchError("missing_required_column:Close(^TNX)")
                 closes = hist["Close"].dropna()
                 if len(closes) > 0:
                     tnx_val = float(closes.iloc[-1])
@@ -119,10 +241,15 @@ def fetch_10y_treasury_yield(yf_mod: Any = None) -> Dict[str, Any]:
                         "risk_free_rate_pct": round(yield_pct, 2),
                         "as_of_date": bar_date,
                         "source": "Yahoo Finance ^TNX (live 10Y US Treasury fallback)",
+                        "is_fallback": False,
                     }
             errors.append("Yahoo ^TNX empty")
+        except data_guard.NonRetryableFetchError as exc:
+            msg = data_guard.redact_secrets(str(exc))
+            errors.append(f"Yahoo ^TNX: {msg}")
+            non_retryable_errors.append(f"tnx:{msg}")
         except Exception as exc:
-            errors.append(f"Yahoo ^TNX: {exc}")
+            errors.append(f"Yahoo ^TNX: {data_guard.redact_secrets(str(exc))}")
 
     # Tier 4: Last-resort static fallback
     return {
@@ -130,6 +257,9 @@ def fetch_10y_treasury_yield(yf_mod: Any = None) -> Dict[str, Any]:
         "risk_free_rate_pct": 4.25,
         "as_of_date": None,
         "source": f"Fallback 4.25% (all live sources failed: {'; '.join(errors)})",
+        "is_fallback": True,
+        "errors": errors,
+        "non_retryable_errors": non_retryable_errors,
     }
 
 
@@ -168,19 +298,40 @@ def _extract_stmt_ttm_or_latest(
 def fetch_ticker_snapshot(yf_mod: Any, symbol: str) -> Dict[str, Any]:
     t = yf_mod.Ticker(symbol)
     info = t.info or {}
-    hist = t.history(period="1y")
+    try:
+        hist = t.history(period="1y", auto_adjust=True)
+    except TypeError:
+        hist = t.history(period="1y")
 
     ret_1m = ret_3m = ret_6m = ret_1y = None
+    bar_as_of: Optional[str] = None
+    bar_count = 0
     last_close = _safe_float(info.get("currentPrice") or info.get("regularMarketPrice"))
+
     if hist is not None and not hist.empty:
-        closes = hist["Close"].dropna()
-        if len(closes) > 0:
+        # Drill B: strictly require 'Close' column; never silently substitute another column
+        cols = getattr(hist, "columns", None)
+        if cols is not None and "Close" not in cols:
+            raise data_guard.NonRetryableFetchError(
+                f"missing_required_column:Close(symbol={symbol},columns={list(cols)})"
+            )
+        try:
+            close_series = hist["Close"]
+        except KeyError as exc:
+            raise data_guard.NonRetryableFetchError(
+                f"missing_required_column:Close(symbol={symbol})"
+            ) from exc
+
+        closes = close_series.dropna()
+        bar_count = len(closes)
+        if bar_count > 0:
             last_close = float(closes.iloc[-1])
-            if len(closes) >= 22:
+            bar_as_of = str(closes.index[-1])[:10]
+            if bar_count >= 22:
                 ret_1m = round((closes.iloc[-1] / closes.iloc[-22] - 1.0) * 100.0, 2)
-            if len(closes) >= 64:
+            if bar_count >= 64:
                 ret_3m = round((closes.iloc[-1] / closes.iloc[-64] - 1.0) * 100.0, 2)
-            if len(closes) >= 127:
+            if bar_count >= 127:
                 ret_6m = round((closes.iloc[-1] / closes.iloc[-127] - 1.0) * 100.0, 2)
             ret_1y = round((closes.iloc[-1] / closes.iloc[0] - 1.0) * 100.0, 2)
 
@@ -224,6 +375,9 @@ def fetch_ticker_snapshot(yf_mod: Any, symbol: str) -> Dict[str, Any]:
         "short_name": info.get("shortName") or symbol,
         "sector": info.get("sector"),
         "industry": info.get("industry"),
+        "as_of": bar_as_of,
+        "bar_count": bar_count,
+        "price_adjustment_basis": PRICE_ADJUSTMENT_BASIS,
         "price": round(last_close, 2) if last_close is not None else None,
         "market_cap": mcap,
         "enterprise_value": ev,
@@ -251,12 +405,16 @@ def fetch_ticker_snapshot(yf_mod: Any, symbol: str) -> Dict[str, Any]:
     }
 
 
-def main() -> int:
+def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Fetch US market snapshot, peer multiples, and 10Y Treasury yield")
     parser.add_argument("--ticker", required=True, help="Target US ticker (e.g., AAPL)")
     parser.add_argument("--peers", default="", help="Comma-separated peer tickers (e.g., MSFT,GOOGL,AMZN,META)")
     parser.add_argument("--out", default=None, help="Output JSON path (default: workspace/<TICKER>/market_context.json)")
-    args = parser.parse_args()
+    parser.add_argument("--allow-degraded", action="store_true", help="Allow degraded/stale output without blocking exit code")
+    parser.add_argument("--raw-dir", default="data/raw", help="Immutable raw snapshot directory (default: data/raw)")
+    parser.add_argument("--calendar", default=str(DEFAULT_CALENDAR_PATH), help="Path to NYSE/NASDAQ trading calendar CSV")
+    parser.add_argument("--now-utc", default=None, help="Optional ISO-8601 UTC timestamp for deterministic testing")
+    args = parser.parse_args(argv)
 
     try:
         import yfinance as yf
@@ -267,25 +425,196 @@ def main() -> int:
     ticker = args.ticker.upper().strip()
     peer_list = [p.strip().upper() for p in args.peers.split(",") if p.strip() and p.strip().upper() != ticker]
 
-    macro = fetch_10y_treasury_yield(yf)
-    target = fetch_ticker_snapshot(yf, ticker)
-    peers = [fetch_ticker_snapshot(yf, p) for p in peer_list]
-
-    payload = {
-        "fetched_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "macro": macro,
-        "target": target,
-        "peers": peers,
-    }
+    now_utc = _parse_now_utc(args.now_utc)
+    fetched_utc_str = now_utc.strftime("%Y-%m-%dT%H:%M:%SZ")
+    calendar_path = Path(args.calendar) if args.calendar else None
+    expected_as_of, calendar_quality = data_guard.compute_expected_as_of(now_utc, "NYSE", calendar_path)
 
     out_path = Path(args.out) if args.out else Path("workspace") / ticker / "market_context.json"
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    raw_dir = Path(args.raw_dir)
+
+    raw_captures: List[Dict[str, Any]] = []
+    quality_checks: List[Dict[str, Any]] = []
+    core_refresh_ok = True
+
+    macro = fetch_10y_treasury_yield(yf, raw_captures=raw_captures)
+    macro_fallback = bool(macro.get("is_fallback"))
+    if macro_fallback:
+        core_refresh_ok = False
+        quality_checks.append({
+            "name": "treasury_10y_live_source",
+            "passed": False,
+            "detail": data_guard.redact_secrets(str(macro.get("source", "fallback_4.25%"))),
+        })
+    else:
+        quality_checks.append({
+            "name": "treasury_10y_live_source",
+            "passed": True,
+            "detail": str(macro.get("source")),
+        })
+
+    target: Optional[Dict[str, Any]] = None
+    peers: List[Dict[str, Any]] = []
+    target_schema_error: Optional[str] = None
+
+    try:
+        target = fetch_ticker_snapshot(yf, ticker)
+        quality_checks.append({
+            "name": "target_price_schema",
+            "passed": True,
+            "detail": f"Close column present; price_adjustment_basis={target['price_adjustment_basis']}",
+        })
+    except data_guard.NonRetryableFetchError as exc:
+        core_refresh_ok = False
+        target_schema_error = data_guard.redact_secrets(str(exc))
+        quality_checks.append({
+            "name": "target_price_schema",
+            "passed": False,
+            "detail": target_schema_error,
+        })
+    except Exception as exc:
+        core_refresh_ok = False
+        target_schema_error = data_guard.redact_secrets(str(exc))
+        quality_checks.append({
+            "name": "target_price_schema",
+            "passed": False,
+            "detail": target_schema_error,
+        })
+
+    if target is not None:
+        for p in peer_list:
+            try:
+                peers.append(fetch_ticker_snapshot(yf, p))
+            except data_guard.NonRetryableFetchError as exc:
+                quality_checks.append({
+                    "name": f"peer_price_schema_{p}",
+                    "passed": False,
+                    "detail": data_guard.redact_secrets(str(exc)),
+                })
+
+    actual_as_of = target.get("as_of") if target else None
+    snapshot_as_of = actual_as_of or expected_as_of
+
+    required_target_fields = ("ticker", "price", "as_of", "price_adjustment_basis")
+    if target is not None:
+        present = sum(1 for k in required_target_fields if target.get(k) is not None)
+        required_field_coverage = present / len(required_target_fields)
+    else:
+        required_field_coverage = 0.0
+
+    quality_checks.append({
+        "name": "target_required_fields",
+        "passed": required_field_coverage >= 0.95,
+        "detail": f"coverage={required_field_coverage:.2f}",
+    })
+
+    quality_errors = sum(1 for c in quality_checks if not c.get("passed", False))
+    freshness = data_guard.evaluate_freshness(
+        actual_as_of=actual_as_of,
+        expected_as_of=expected_as_of,
+        core_refresh_ok=core_refresh_ok,
+        required_field_coverage=required_field_coverage,
+        min_coverage=0.95,
+        quality_errors=quality_errors,
+    )
+
+    quality_checks.append({
+        "name": "freshness_gate",
+        "passed": bool(freshness["passed"]),
+        "detail": "; ".join(freshness.get("reasons") or ["fresh"]),
+    })
+
+    payload = {
+        "fetched_utc": fetched_utc_str,
+        "as_of": actual_as_of,
+        "expected_as_of": expected_as_of,
+        "price_adjustment_basis": PRICE_ADJUSTMENT_BASIS,
+        "macro": macro,
+        "target": target or {"ticker": ticker, "error": target_schema_error},
+        "peers": peers,
+    }
+
+    lock_path = raw_dir / snapshot_as_of / f".{ticker}.lock"
+    input_artifacts: List[Dict[str, Any]] = []
+    with data_guard.acquire_snapshot_lock(lock_path):
+        for cap in raw_captures:
+            meta = data_guard.save_immutable_snapshot(
+                raw_dir=raw_dir,
+                as_of=snapshot_as_of,
+                source_name=cap["source_name"],
+                raw_bytes=cap["raw_bytes"],
+                http_status=cap["http_status"],
+                url=cap["url"],
+                headers=cap.get("headers"),
+                fetched_utc=fetched_utc_str,
+            )
+            input_artifacts.append(meta)
+
+        target_raw_bytes = json.dumps(payload["target"], sort_keys=True, indent=2).encode("utf-8")
+        target_meta = data_guard.save_immutable_snapshot(
+            raw_dir=raw_dir,
+            as_of=snapshot_as_of,
+            source_name=f"yfinance_{ticker}",
+            raw_bytes=target_raw_bytes,
+            http_status=200 if target is not None else 500,
+            url=f"yfinance://ticker/{ticker}?auto_adjust=true",
+            headers=None,
+            fetched_utc=fetched_utc_str,
+        )
+        input_artifacts.append(target_meta)
+
+        for peer_snap in peers:
+            p_sym = peer_snap.get("ticker", "PEER")
+            p_bytes = json.dumps(peer_snap, sort_keys=True, indent=2).encode("utf-8")
+            p_meta = data_guard.save_immutable_snapshot(
+                raw_dir=raw_dir,
+                as_of=snapshot_as_of,
+                source_name=f"yfinance_{p_sym}",
+                raw_bytes=p_bytes,
+                http_status=200,
+                url=f"yfinance://ticker/{p_sym}?auto_adjust=true",
+                headers=None,
+                fetched_utc=fetched_utc_str,
+            )
+            input_artifacts.append(p_meta)
+
+        row_count = int((target or {}).get("bar_count", 0))
+        symbol_count = (1 if target is not None else 0) + len(peers)
+        data_guard.write_manifest_and_quality(
+            out_dir=out_path.parent,
+            as_of=actual_as_of or "unknown",
+            input_artifacts=input_artifacts,
+            row_count=row_count,
+            symbol_count=symbol_count,
+            freshness=freshness,
+            quality_checks=quality_checks,
+            calendar_quality=calendar_quality,
+            extra={
+                "ticker": ticker,
+                "price_adjustment_basis": PRICE_ADJUSTMENT_BASIS,
+                "allow_degraded": bool(args.allow_degraded),
+            },
+        )
+
+        out_path.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+
+    if not freshness["passed"] and not args.allow_degraded:
+        reasons_str = "; ".join(freshness.get("reasons") or ["data_gate_blocked"])
+        print(
+            f"BLOCKED (exit {data_guard.EXIT_DATA_GATE_BLOCKED}): US market freshness/integrity gate failed "
+            f"[status={freshness['status']}]: {data_guard.redact_secrets(reasons_str)}",
+            file=sys.stderr,
+        )
+        return data_guard.EXIT_DATA_GATE_BLOCKED
 
     print(f"OK: Market snapshot saved to {out_path}")
-    print(f"  - {ticker}: price=${target['price']}, mcap={target['market_cap']}, EV/EBIT={target['ev_to_ebit']}x, FCF Yield={target['fcf_yield_pct']}%")
+    if target is not None:
+        print(f"  - {ticker}: price=${target['price']}, as_of={target['as_of']}, mcap={target['market_cap']}, EV/EBIT={target['ev_to_ebit']}x, FCF Yield={target['fcf_yield_pct']}%")
     print(f"  - 10Y Rf={macro['risk_free_rate_pct']}% ({macro['source']})")
-    return 0
+    if not freshness["passed"] and args.allow_degraded:
+        print(f"  - WARNING: --allow-degraded enabled (freshness status={freshness['status']})", file=sys.stderr)
+    return data_guard.EXIT_OK
 
 
 if __name__ == "__main__":

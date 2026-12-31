@@ -17,6 +17,12 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence
 
+_SCRIPT_DIR = Path(__file__).resolve().parent
+if str(_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_DIR))
+
+import data_guard
+
 # Standardized US-GAAP XBRL concept priority lists (checked in order)
 CONCEPT_MAP: Dict[str, List[str]] = {
     # Income statement
@@ -524,13 +530,14 @@ def _extract_keyword_snippets(
     return "\n".join(snippets) if snippets else "_No matching disclosures found._"
 
 
-def main() -> int:
+def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Fetch SEC EDGAR XBRL & targeted footnotes via edgartools")
     parser.add_argument("--ticker", required=True, help="US stock ticker (e.g., AAPL)")
     parser.add_argument("--identity", default=os.environ.get("EDGAR_IDENTITY", ""), help='SEC User-Agent e.g. "Jane Doe jane@example.com"')
     parser.add_argument("--years", type=int, default=4, help="Number of annual 10-K periods to extract")
     parser.add_argument("--out-dir", default=None, help="Output directory (default: workspace/<TICKER>)")
-    args = parser.parse_args()
+    parser.add_argument("--raw-dir", default="data/raw", help="Immutable raw snapshot directory (default: data/raw)")
+    args = parser.parse_args(argv)
 
     ticker = args.ticker.upper().strip()
     if not args.identity or "@" not in args.identity:
@@ -550,20 +557,26 @@ def main() -> int:
     set_identity(args.identity)
     out_dir = Path(args.out_dir) if args.out_dir else Path("workspace") / ticker
     out_dir.mkdir(parents=True, exist_ok=True)
+    raw_dir = Path(args.raw_dir)
 
-    company = Company(ticker)
-    cik = str(company.cik).zfill(10)
-    company_name = getattr(company, "name", ticker)
+    try:
+        company = data_guard.fetch_with_retry(lambda: Company(ticker))
+        cik = str(company.cik).zfill(10)
+        company_name = getattr(company, "name", ticker)
 
-    # 1. Fetch structured SEC companyfacts via EntityFacts._facts (edgartools 6.7.0+)
-    facts_obj = company.get_facts()
-    periods = _extract_company_facts_periods(facts_obj, max_years=args.years)
+        # 1. Fetch structured SEC companyfacts via EntityFacts._facts (edgartools 6.7.0+)
+        facts_obj = data_guard.fetch_with_retry(company.get_facts)
+        periods = _extract_company_facts_periods(facts_obj, max_years=args.years)
 
-    # 2. Fetch latest 10-K, 10-Q, and recent Form 4 insider trades
-    latest_10k = company.get_filings(form="10-K").latest(1)
-    latest_10q = company.get_filings(form="10-Q").latest(1)
-    recent_form4 = company.get_filings(form="4").head(10)
+        # 2. Fetch latest 10-K, 10-Q, and recent Form 4 insider trades
+        latest_10k = data_guard.fetch_with_retry(lambda: company.get_filings(form="10-K").latest(1))
+        latest_10q = data_guard.fetch_with_retry(lambda: company.get_filings(form="10-Q").latest(1))
+        recent_form4 = data_guard.fetch_with_retry(lambda: company.get_filings(form="4").head(10))
+    except data_guard.NonRetryableFetchError as exc:
+        print(f"BLOCKED (exit {data_guard.EXIT_DATA_GATE_BLOCKED}): EDGAR non-retryable fetch error: {data_guard.redact_secrets(str(exc))}", file=sys.stderr)
+        return data_guard.EXIT_DATA_GATE_BLOCKED
 
+    extracted_utc = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     excerpts: List[str] = [
         f"# SEC Filing Forensic Excerpts: {company_name} ({ticker})",
         f"- CIK: `{cik}`",
@@ -579,7 +592,7 @@ def main() -> int:
         }
         excerpts.append(f"- Latest 10-K: `{latest_10k.filing_date}` (Accession `{filing_meta['latest_10k']['accession_no']}`)")
         try:
-            tenk = latest_10k.obj()
+            tenk = data_guard.fetch_with_retry(latest_10k.obj)
             mda_10k = _safe_extract_section(
                 tenk, latest_10k,
                 item_keys=("Item 7", "Item 7.", "ITEM 7"),
@@ -623,7 +636,7 @@ def main() -> int:
         }
         excerpts.append(f"\n## Latest 10-Q: `{latest_10q.filing_date}`")
         try:
-            tenq = latest_10q.obj()
+            tenq = data_guard.fetch_with_retry(latest_10q.obj)
             mda_10q = _safe_extract_section(
                 tenq, latest_10q,
                 item_keys=("Item 2", "Item 2.", "ITEM 2"),
@@ -647,6 +660,15 @@ def main() -> int:
             form4_rows.append(row)
             excerpts.append(f"- `{row['filing_date']}` — Accession `{row['accession_no']}`")
 
+    # Determine as_of date for immutable raw snapshot archive
+    candidate_dates = [
+        _to_iso_date((filing_meta.get("latest_10q") or {}).get("filing_date")),
+        _to_iso_date((filing_meta.get("latest_10k") or {}).get("filing_date")),
+        _to_iso_date(periods[-1].get("filing_date")) if periods else None,
+    ]
+    valid_dates = [d for d in candidate_dates if d and len(d) == 10]
+    as_of = max(valid_dates) if valid_dates else extracted_utc[:10]
+
     raw_payload = {
         "meta": {
             "ticker": ticker,
@@ -656,21 +678,39 @@ def main() -> int:
             "accounting_standard": "US GAAP",
             "sector_module": "non_financial",
             "currency": "USD",
-            "extracted_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "extracted_utc": extracted_utc,
+            "as_of": as_of,
             "filings": filing_meta,
             "recent_form4": form4_rows,
         },
         "periods": periods,
     }
 
+    raw_text = json.dumps(raw_payload, indent=2)
+    raw_bytes = raw_text.encode("utf-8")
+
+    lock_path = raw_dir / as_of / f".edgar_{ticker}.lock"
+    with data_guard.acquire_snapshot_lock(lock_path):
+        snap_meta = data_guard.save_immutable_snapshot(
+            raw_dir=raw_dir,
+            as_of=as_of,
+            source_name=f"sec_edgar_{ticker}",
+            raw_bytes=raw_bytes,
+            http_status=200,
+            url=f"https://data.sec.gov/api/xbrl/companyfacts/CIK{cik}.json",
+            headers={"User-Agent": args.identity},
+            fetched_utc=extracted_utc,
+        )
+
     raw_path = out_dir / "raw_edgar.json"
     excerpts_path = out_dir / "filing_excerpts.md"
-    raw_path.write_text(json.dumps(raw_payload, indent=2), encoding="utf-8")
+    raw_path.write_text(raw_text, encoding="utf-8")
     excerpts_path.write_text("\n".join(excerpts), encoding="utf-8")
 
     print(f"OK: Extracted {len(periods)} annual periods for {ticker} ({company_name})")
     print(f"  - {raw_path}")
     print(f"  - {excerpts_path}")
+    print(f"  - Raw snapshot SHA-256: {snap_meta['sha256']} ({snap_meta['raw_path']})")
     return 0
 
 
