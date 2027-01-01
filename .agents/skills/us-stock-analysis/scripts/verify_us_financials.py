@@ -19,6 +19,12 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+_SCRIPT_DIR = Path(__file__).resolve().parent
+if str(_SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(_SCRIPT_DIR))
+
+import data_guard
+
 MILLION = 1e6
 BILLION = 1e9
 DEFAULT_ERP = 0.05          # 5.0% Equity Risk Premium
@@ -534,12 +540,38 @@ def compute_peer_comparison(
     }
 
 
-def main() -> int:
+def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Deterministic US GAAP Financial Verifier")
     parser.add_argument("--input", required=True, help="Path to raw_edgar.json")
     parser.add_argument("--market", default=None, help="Optional path to market_context.json")
     parser.add_argument("--output", required=True, help="Path to write verified_metrics.json")
-    args = parser.parse_args()
+    parser.add_argument("--manifest", default=None, help="Optional path to upstream manifest.json (auto-checked next to --market if present)")
+    parser.add_argument("--allow-degraded", action="store_true", help="Allow running with a non-fresh upstream manifest")
+    args = parser.parse_args(argv)
+
+    manifest_to_check: Optional[Path] = None
+    if args.manifest:
+        manifest_to_check = Path(args.manifest)
+    elif args.market:
+        sibling_manifest = Path(args.market).resolve().parent / "manifest.json"
+        if sibling_manifest.exists():
+            manifest_to_check = sibling_manifest
+
+    if manifest_to_check is not None:
+        ok, manifest_info = data_guard.verify_upstream_manifest(
+            manifest_to_check, allow_degraded=args.allow_degraded
+        )
+        if not ok:
+            freshness = manifest_info.get("freshness") if isinstance(manifest_info, dict) else {}
+            status = (freshness or {}).get("status") or manifest_info.get("error", "blocked")
+            reasons = "; ".join((freshness or {}).get("reasons") or [])
+            detail = f"{status}: {reasons}" if reasons else str(status)
+            print(
+                f"BLOCKED (exit {data_guard.EXIT_DATA_GATE_BLOCKED}): Upstream manifest freshness gate failed "
+                f"({manifest_to_check}): {data_guard.redact_secrets(detail)}",
+                file=sys.stderr,
+            )
+            return data_guard.EXIT_DATA_GATE_BLOCKED
 
     raw_data = json.loads(Path(args.input).read_text(encoding="utf-8"))
     periods = raw_data.get("periods", [])
