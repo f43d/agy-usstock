@@ -1,0 +1,370 @@
+# Apache Ossie (v0.3.0.dev0) Certified Metric Registry for f43d/agy-usstock
+# CPU-only, pure-stdlib verifiable contract certifying EV/EBIT, FCF Yield, TTM/annual & adjustment contracts.
+# Proprietary empirical scoring models (Piotroski, Beneish, Sloan, Reverse DCF solver) remain untouched in verify_us_financials.py.
+
+version: "0.3.0.dev0"
+name: "agy_usstock_certified_metrics"
+description: "Certified US GAAP fundamental valuation, EV/EBIT, FCF Yield, and TTM/annual + SBC/ASC-842 adjustment contracts for agy-usstock."
+
+ai_context:
+  instructions: "Use only these certified definitions for Enterprise Value, EV/EBIT, EV/EBITDA, FCF (Reported vs Ex-SBC), FCF Yield, Net Debt (incl. ASC 842 leases), NOPAT, and ROIC/WACC spread. Never mix quarterly and annual/TTM flow numerators with market-cap denominators."
+  synonyms:
+    - "US equity semantic layer"
+    - "US GAAP certified valuation metrics"
+    - "agy-usstock metric registry"
+
+datasets:
+  - name: "us_gaap_period_statements"
+    source: "workspace.<TICKER>.raw_edgar"
+    description: "Point-in-time SEC EDGAR 10-K (annual) and TTM-synthesized US GAAP income statement, balance sheet, and cash flow statement."
+    fields:
+      - name: "period_id"
+        description: "Annual (FYxxxx) or trailing-twelve-month (TTM) reporting period identifier."
+      - name: "operating_income"
+        description: "GAAP Operating Income (EBIT) on an annual or TTM flow basis."
+      - name: "depreciation_amortization"
+        description: "GAAP Depreciation & Amortization (positive magnitude)."
+      - name: "ocf"
+        description: "GAAP Operating Cash Flow on an annual or TTM basis."
+      - name: "capex"
+        description: "Capital Expenditures (positive magnitude) on an annual or TTM basis."
+      - name: "sbc"
+        description: "Stock-Based Compensation expense (positive magnitude) on an annual or TTM basis."
+      - name: "total_debt_incl_lease"
+        description: "Short-term debt + long-term debt + current & noncurrent ASC 842 operating lease liabilities."
+      - name: "total_cash_and_st_inv"
+        description: "Cash and cash equivalents + short-term marketable investments."
+      - name: "total_equity"
+        description: "Total stockholders' equity."
+
+  - name: "us_market_snapshot"
+    source: "workspace.<TICKER>.market_context"
+    description: "Live/snapshot equity valuation inputs and FRED 10Y Treasury risk-free rate."
+    fields:
+      - name: "market_cap"
+        description: "Equity market capitalization in USD."
+      - name: "enterprise_value"
+        description: "Enterprise Value in USD (market_cap + net_debt when computed internally)."
+      - name: "risk_free_rate_10y_pct"
+        description: "10-Year US Treasury constant maturity yield (%)."
+      - name: "beta_used"
+        description: "Equity beta clamped to [0.5, 2.5] for WACC stability."
+
+metrics:
+  - name: "enterprise_value"
+    label: "Enterprise Value (EV)"
+    description: "Market Capitalization plus Net Debt (including ASC 842 operating lease liabilities, net of cash & short-term investments)."
+    expression:
+      dialects:
+        - dialect: "ANSI_SQL"
+          expression: "us_market_snapshot.market_cap + (us_gaap_period_statements.total_debt_incl_lease - us_gaap_period_statements.total_cash_and_st_inv)"
+        - dialect: "PYTHON_STDLIB"
+          expression: "market_cap + net_debt"
+    ai_context:
+      instructions: "When market feed EV is absent, compute strictly as market_cap + net_debt_incl_leases. Report in USD billions."
+      synonyms:
+        - "EV"
+        - "企業價值"
+    custom_extensions:
+      - vendor_name: "AGY_CERTIFIED"
+        data:
+          tier: "certified"
+          owner: "agy-usstock"
+          unit: "USD_B"
+          period_contract: "point_in_time_balance_sheet_plus_spot_mcap"
+          output_json_path: "valuation_and_reverse_dcf.enterprise_value_usd_b"
+          tolerance: 0.05
+          null_policy: "strict_null_if_missing_mcap"
+          proprietary_boundary: "certified_public_formula"
+
+  - name: "ev_to_ebit_x"
+    label: "EV / EBIT Multiple"
+    description: "Enterprise Value divided by annual or TTM GAAP Operating Income (EBIT); returns null if EBIT <= 0."
+    expression:
+      dialects:
+        - dialect: "ANSI_SQL"
+          expression: "CASE WHEN us_gaap_period_statements.operating_income > 0 THEN enterprise_value / us_gaap_period_statements.operating_income ELSE NULL END"
+        - dialect: "PYTHON_STDLIB"
+          expression: "round(ev / ebit, 2) if (ev and ebit and ebit > 0) else None"
+    ai_context:
+      instructions: "Denominator must be full-year FY or TTM GAAP EBIT (never single-quarter EBIT). Return null when EBIT <= 0."
+      synonyms:
+        - "EV/EBIT"
+        - "企業價值倍數"
+    custom_extensions:
+      - vendor_name: "AGY_CERTIFIED"
+        data:
+          tier: "certified"
+          owner: "agy-usstock"
+          unit: "x"
+          period_contract: "annual_or_ttm_flow_only"
+          output_json_path: "valuation_and_reverse_dcf.multiples.ev_to_ebit_x"
+          tolerance: 0.02
+          null_policy: "strict_null_when_denominator_nonpositive"
+          proprietary_boundary: "certified_public_formula"
+
+  - name: "ev_to_ebitda_x"
+    label: "EV / EBITDA Multiple"
+    description: "Enterprise Value divided by annual or TTM GAAP EBITDA (EBIT + D&A); returns null if EBITDA <= 0."
+    expression:
+      dialects:
+        - dialect: "ANSI_SQL"
+          expression: "CASE WHEN (us_gaap_period_statements.operating_income + us_gaap_period_statements.depreciation_amortization) > 0 THEN enterprise_value / (us_gaap_period_statements.operating_income + us_gaap_period_statements.depreciation_amortization) ELSE NULL END"
+        - dialect: "PYTHON_STDLIB"
+          expression: "round(ev / (ebit + da), 2) if (ev and ebitda and ebitda > 0) else None"
+    ai_context:
+      instructions: "Uses GAAP EBIT + D&A without non-GAAP add-backs. Denominator must be annual or TTM."
+      synonyms:
+        - "EV/EBITDA"
+    custom_extensions:
+      - vendor_name: "AGY_CERTIFIED"
+        data:
+          tier: "certified"
+          owner: "agy-usstock"
+          unit: "x"
+          period_contract: "annual_or_ttm_flow_only"
+          output_json_path: "valuation_and_reverse_dcf.multiples.ev_to_ebitda_x"
+          tolerance: 0.02
+          null_policy: "strict_null_when_denominator_nonpositive"
+          proprietary_boundary: "certified_public_formula"
+
+  - name: "fcf_reported"
+    label: "Reported Free Cash Flow (GAAP OCF - CapEx)"
+    description: "GAAP Operating Cash Flow minus absolute Capital Expenditures on an annual or TTM flow basis."
+    expression:
+      dialects:
+        - dialect: "ANSI_SQL"
+          expression: "us_gaap_period_statements.ocf - ABS(us_gaap_period_statements.capex)"
+        - dialect: "PYTHON_STDLIB"
+          expression: "ocf - abs(capex)"
+    ai_context:
+      instructions: "Always normalize CapEx to positive outflow magnitude before subtracting from OCF."
+      synonyms:
+        - "FCF"
+        - "表觀自由現金流"
+    custom_extensions:
+      - vendor_name: "AGY_CERTIFIED"
+        data:
+          tier: "certified"
+          owner: "agy-usstock"
+          unit: "USD_M"
+          period_contract: "annual_or_ttm_flow_only"
+          output_json_path: "periods[-1].scale_usd_m.fcf_reported"
+          tolerance: 0.1
+          null_policy: "strict_null_if_missing_ocf_or_capex"
+          proprietary_boundary: "certified_public_formula"
+
+  - name: "fcf_ex_sbc"
+    label: "True Free Cash Flow Ex-SBC (FCF - SBC)"
+    description: "Reported Free Cash Flow minus Stock-Based Compensation (SBC) to treat equity dilution as a real cash-equivalent economic cost."
+    expression:
+      dialects:
+        - dialect: "ANSI_SQL"
+          expression: "(us_gaap_period_statements.ocf - ABS(us_gaap_period_statements.capex)) - ABS(us_gaap_period_statements.sbc)"
+        - dialect: "PYTHON_STDLIB"
+          expression: "fcf_reported - abs(sbc)"
+    ai_context:
+      instructions: "Mandatory US equity adjustment contract: never equate GAAP FCF with owner earnings when SBC is material."
+      synonyms:
+        - "FCF minus SBC"
+        - "扣股權激勵自由現金流"
+    custom_extensions:
+      - vendor_name: "AGY_CERTIFIED"
+        data:
+          tier: "certified"
+          owner: "agy-usstock"
+          unit: "USD_M"
+          period_contract: "annual_or_ttm_flow_only"
+          adjustment_contract: "subtract_abs_sbc_from_reported_fcf"
+          output_json_path: "periods[-1].scale_usd_m.fcf_ex_sbc"
+          tolerance: 0.1
+          null_policy: "strict_null_if_missing_fcf"
+          proprietary_boundary: "certified_adjustment_contract"
+
+  - name: "fcf_reported_yield_pct"
+    label: "Reported FCF Yield (%)"
+    description: "Annual or TTM Reported Free Cash Flow divided by Market Capitalization, expressed in percent."
+    expression:
+      dialects:
+        - dialect: "ANSI_SQL"
+          expression: "(fcf_reported / NULLIF(us_market_snapshot.market_cap, 0)) * 100.0"
+        - dialect: "PYTHON_STDLIB"
+          expression: "round((fcf_reported / market_cap) * 100.0, 2)"
+    ai_context:
+      instructions: "Numerator must be annual or TTM FCF in same currency as market_cap."
+      synonyms:
+        - "FCF Yield"
+        - "表觀 FCF 殖利率"
+    custom_extensions:
+      - vendor_name: "AGY_CERTIFIED"
+        data:
+          tier: "certified"
+          owner: "agy-usstock"
+          unit: "%"
+          period_contract: "annual_or_ttm_flow_over_spot_mcap"
+          output_json_path: "valuation_and_reverse_dcf.multiples.fcf_reported_yield_pct"
+          tolerance: 0.02
+          null_policy: "strict_null_if_missing_mcap_or_fcf"
+          proprietary_boundary: "certified_public_formula"
+
+  - name: "fcf_ex_sbc_yield_pct"
+    label: "True FCF (Ex-SBC) Yield (%)"
+    description: "Annual or TTM Free Cash Flow Ex-SBC divided by Market Capitalization, expressed in percent."
+    expression:
+      dialects:
+        - dialect: "ANSI_SQL"
+          expression: "(fcf_ex_sbc / NULLIF(us_market_snapshot.market_cap, 0)) * 100.0"
+        - dialect: "PYTHON_STDLIB"
+          expression: "round((fcf_ex_sbc / market_cap) * 100.0, 2)"
+    ai_context:
+      instructions: "Primary owner-earnings yield benchmark for US tech/growth equities with significant SBC."
+      synonyms:
+        - "Ex-SBC FCF Yield"
+        - "真實 FCF 殖利率"
+    custom_extensions:
+      - vendor_name: "AGY_CERTIFIED"
+        data:
+          tier: "certified"
+          owner: "agy-usstock"
+          unit: "%"
+          period_contract: "annual_or_ttm_flow_over_spot_mcap"
+          adjustment_contract: "fcf_minus_sbc_over_mcap"
+          output_json_path: "valuation_and_reverse_dcf.multiples.fcf_ex_sbc_yield_pct"
+          tolerance: 0.02
+          null_policy: "strict_null_if_missing_mcap_or_fcf"
+          proprietary_boundary: "certified_adjustment_contract"
+
+  - name: "fcf_ex_sbc_yield_vs_10y_pp"
+    label: "True FCF Yield vs 10Y Treasury Spread (pp)"
+    description: "True FCF (Ex-SBC) Yield (%) minus FRED 10-Year US Treasury Risk-Free Rate (%), in percentage points."
+    expression:
+      dialects:
+        - dialect: "ANSI_SQL"
+          expression: "fcf_ex_sbc_yield_pct - us_market_snapshot.risk_free_rate_10y_pct"
+        - dialect: "PYTHON_STDLIB"
+          expression: "round(fcf_ex_sbc_yield_pct - risk_free_rate_10y_pct, 2)"
+    ai_context:
+      instructions: "Positive spread indicates owner-earnings cash yield exceeds the 10-year risk-free rate."
+      synonyms:
+        - "FCF Yield Spread vs 10Y UST"
+    custom_extensions:
+      - vendor_name: "AGY_CERTIFIED"
+        data:
+          tier: "certified"
+          owner: "agy-usstock"
+          unit: "pp"
+          period_contract: "annual_or_ttm_flow_vs_spot_10y_ust"
+          output_json_path: "valuation_and_reverse_dcf.multiples.fcf_ex_sbc_yield_vs_10y_pp"
+          tolerance: 0.02
+          null_policy: "strict_null_if_missing_mcap_or_fcf"
+          proprietary_boundary: "certified_public_formula"
+
+  - name: "net_debt_incl_leases"
+    label: "Net Debt (Including ASC 842 Operating Leases)"
+    description: "Short-term debt + long-term debt + current & noncurrent operating lease liabilities minus cash & short-term investments."
+    expression:
+      dialects:
+        - dialect: "ANSI_SQL"
+          expression: "us_gaap_period_statements.total_debt_incl_lease - us_gaap_period_statements.total_cash_and_st_inv"
+        - dialect: "PYTHON_STDLIB"
+          expression: "(st_debt + lt_debt + lease_cur + lease_nc) - (cash + st_inv)"
+    ai_context:
+      instructions: "ASC 842 adjustment contract: operating lease liabilities are treated as debt equivalents; negative value means net cash."
+      synonyms:
+        - "淨負債（含租賃）"
+        - "Net Debt ASC 842"
+    custom_extensions:
+      - vendor_name: "AGY_CERTIFIED"
+        data:
+          tier: "certified"
+          owner: "agy-usstock"
+          unit: "USD_M"
+          adjustment_contract: "include_asc842_operating_lease_liabilities"
+          output_json_path: "periods[-1].scale_usd_m.net_debt"
+          tolerance: 0.1
+          null_policy: "zero_default_for_unreported_lease_components"
+          proprietary_boundary: "certified_adjustment_contract"
+
+  - name: "nopat"
+    label: "Net Operating Profit After Tax (NOPAT)"
+    description: "GAAP Operating Income multiplied by (1 - bounded effective tax rate), where ETR is clamped to [0%, 40%] (default 21% if pretax <= 0)."
+    expression:
+      dialects:
+        - dialect: "ANSI_SQL"
+          expression: "us_gaap_period_statements.operating_income * (1.0 - LEAST(GREATEST(eff_tax_rate, 0.0), 0.40))"
+        - dialect: "PYTHON_STDLIB"
+          expression: "ebit * (1.0 - min(max(raw_etr, 0.0), 0.40))"
+    ai_context:
+      instructions: "ETR clamping prevents one-time tax windfalls or negative pretax distortions from corrupting ROIC."
+      synonyms:
+        - "稅後營業淨利"
+    custom_extensions:
+      - vendor_name: "AGY_CERTIFIED"
+        data:
+          tier: "certified"
+          owner: "agy-usstock"
+          unit: "USD_M"
+          adjustment_contract: "etr_clamped_0_to_40_pct_default_21_pct"
+          etr_floor: 0.0
+          etr_cap: 0.40
+          etr_default: 0.21
+          output_json_path: "periods[-1].scale_usd_m.nopat"
+          tolerance: 0.1
+          null_policy: "strict_null_if_missing_ebit"
+          proprietary_boundary: "certified_adjustment_contract"
+
+  - name: "roic_pct"
+    label: "Return on Invested Capital (ROIC %)"
+    description: "NOPAT divided by Invested Capital (Total Debt incl. leases + Total Equity - Cash & ST Investments), expressed in percent."
+    expression:
+      dialects:
+        - dialect: "ANSI_SQL"
+          expression: "(nopat / NULLIF(us_gaap_period_statements.total_debt_incl_lease + us_gaap_period_statements.total_equity - us_gaap_period_statements.total_cash_and_st_inv, 0)) * 100.0"
+        - dialect: "PYTHON_STDLIB"
+          expression: "round((nopat / invested_capital) * 100.0, 2) if (nopat is not None and invested_capital and invested_capital > 0) else None"
+    ai_context:
+      instructions: "Returns null if Invested Capital <= 0 (e.g., heavily buyback-driven negative equity)."
+      synonyms:
+        - "ROIC"
+        - "投入資本回報率"
+    custom_extensions:
+      - vendor_name: "AGY_CERTIFIED"
+        data:
+          tier: "certified"
+          owner: "agy-usstock"
+          unit: "%"
+          period_contract: "annual_or_ttm_nopat_over_invested_capital"
+          output_json_path: "periods[-1].margins_and_quality_pct.roic_pct"
+          tolerance: 0.02
+          null_policy: "strict_null_when_invested_capital_nonpositive"
+          proprietary_boundary: "certified_public_formula"
+
+  - name: "roic_minus_wacc_spread_pp"
+    label: "ROIC minus WACC Economic Value Spread (pp)"
+    description: "ROIC (%) minus CAPM/After-Tax-Debt WACC (%) using certified DEFAULT_ERP=5.0%, beta clamped [0.5, 2.5], and pretax Kd clamped [Rf, 12%]."
+    expression:
+      dialects:
+        - dialect: "ANSI_SQL"
+          expression: "roic_pct - wacc_pct"
+        - dialect: "PYTHON_STDLIB"
+          expression: "round(roic_pct - wacc_pct, 2)"
+    ai_context:
+      instructions: "Positive spread confirms economic value creation above cost of capital."
+      synonyms:
+        - "ROIC - WACC"
+        - "超額資本回報利差"
+    custom_extensions:
+      - vendor_name: "AGY_CERTIFIED"
+        data:
+          tier: "certified"
+          owner: "agy-usstock"
+          unit: "pp"
+          default_erp: 0.05
+          default_terminal_g: 0.025
+          beta_min: 0.5
+          beta_max: 2.5
+          kd_cap: 0.12
+          output_json_path: "valuation_and_reverse_dcf.roic_minus_wacc_spread_pp"
+          tolerance: 0.02
+          null_policy: "strict_null_if_missing_roic"
+          proprietary_boundary: "certified_public_formula"
