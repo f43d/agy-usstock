@@ -2,31 +2,13 @@
 """
 Pure-Stdlib Cross-Vendor Independent Auditor for f43d/agy-usstock (US Equity Fundamental & Forensic Analysis).
 
-Eliminates the D4 same-vendor (Gemini Flash auditing Gemini Pro) degradation by sending a
-bounded, read-only audit packet to ANY OpenAI-compatible non-Gemini endpoint:
-  - External Qwen latest API (Alibaba Cloud DashScope International or Mainland CN)
-  - Local Ollama / vLLM running on a Google Colab GPU (using Google AI Pro 200 CCUs/mo)
-  - DeepSeek, OpenRouter, RunPod, Modal, or any custom OpenAI-compatible `/v1/chat/completions` URL
+Tip: For an interactive menu (no flags to remember), simply run:
+  python3 scripts/start.py
 
-Zero third-party dependencies (100% Python stdlib; optional `truststore` if installed).
-Strictly read-only on source reports/metrics; writes ONLY `audit_report_cross_vendor.md`.
-Never prints, logs, or writes API keys.
-
-Examples:
-  # 1. External Qwen API (International / HK — uses DASHSCOPE_API_KEY env or ~/.secrets/dashscope_api_key)
-  python3 scripts/audit_cross_vendor.py --ticker AAPL --provider qwen-intl --model qwen-max
-
-  # 2. External Qwen API (Mainland China DashScope)
-  python3 scripts/audit_cross_vendor.py --ticker AAPL --provider qwen-cn --model qwen-max
-
-  # 3. Google Colab GPU running local Ollama (0 extra cost via Google AI Pro 200 CCUs/mo)
-  python3 scripts/audit_cross_vendor.py --ticker AAPL --provider ollama --model qwen2.5:32b
-
-  # 4. Google Colab GPU running local vLLM
-  python3 scripts/audit_cross_vendor.py --ticker AAPL --provider vllm --model Qwen/Qwen2.5-32B-Instruct-AWQ
-
-  # 5. Dry-run (inspect resolved provider/endpoint & context budget without network calls)
-  python3 scripts/audit_cross_vendor.py --ticker AAPL --provider qwen-intl --dry-run
+Or call directly with flags:
+  python3 scripts/audit_cross_vendor.py --ticker AAPL --provider qwen-intl --model qwen4-max
+  python3 scripts/audit_cross_vendor.py --ticker AAPL --provider deepseek --model deepseek-v4-pro
+  python3 scripts/audit_cross_vendor.py --ticker AAPL --provider ollama --model qwen4:35b-a3b
 
 Exit Codes:
   0 = AUDIT_VERDICT: PASS (or successful --dry-run)
@@ -78,52 +60,52 @@ DEFAULT_TIMEOUT_SEC = 300
 PROVIDER_PRESETS: Dict[str, Dict[str, Any]] = {
     "qwen-intl": {
         "base_url": "https://dashscope-intl.aliyuncs.com/compatible-mode/v1",
-        "default_model": "qwen-max",
+        "default_model": "qwen4-max",
         "env_keys": ("DASHSCOPE_API_KEY", "CROSS_VENDOR_API_KEY"),
         "secret_file": "dashscope_api_key",
         "base_url_envs": ("CROSS_VENDOR_BASE_URL", "DASHSCOPE_BASE_URL"),
         "requires_key": True,
-        "label": "Alibaba Cloud DashScope International (Qwen OpenAI-Compatible)",
+        "label": "Qwen — Alibaba Cloud DashScope International (HK/Singapore)",
     },
     "qwen-cn": {
         "base_url": "https://dashscope.aliyuncs.com/compatible-mode/v1",
-        "default_model": "qwen-max",
+        "default_model": "qwen4-max",
         "env_keys": ("DASHSCOPE_API_KEY", "CROSS_VENDOR_API_KEY"),
         "secret_file": "dashscope_api_key",
         "base_url_envs": ("CROSS_VENDOR_BASE_URL", "DASHSCOPE_BASE_URL"),
         "requires_key": True,
-        "label": "Alibaba Cloud DashScope China (Qwen OpenAI-Compatible)",
-    },
-    "ollama": {
-        "base_url": "http://127.0.0.1:11434/v1",
-        "default_model": "qwen2.5:32b",
-        "env_keys": ("CROSS_VENDOR_API_KEY",),
-        "secret_file": None,
-        "base_url_envs": ("CROSS_VENDOR_BASE_URL", "OLLAMA_BASE_URL"),
-        "requires_key": False,
-        "label": "Local / Colab GPU Ollama (OpenAI-Compatible)",
-    },
-    "vllm": {
-        "base_url": "http://127.0.0.1:8000/v1",
-        "default_model": "Qwen/Qwen2.5-32B-Instruct-AWQ",
-        "env_keys": ("CROSS_VENDOR_API_KEY",),
-        "secret_file": None,
-        "base_url_envs": ("CROSS_VENDOR_BASE_URL", "VLLM_BASE_URL"),
-        "requires_key": False,
-        "label": "Local / Colab GPU vLLM (OpenAI-Compatible)",
+        "label": "Qwen — Alibaba Cloud DashScope Mainland China",
     },
     "deepseek": {
         "base_url": "https://api.deepseek.com/v1",
-        "default_model": "deepseek-reasoner",
+        "default_model": "deepseek-v4-pro",
         "env_keys": ("DEEPSEEK_API_KEY", "CROSS_VENDOR_API_KEY"),
         "secret_file": "deepseek_api_key",
         "base_url_envs": ("CROSS_VENDOR_BASE_URL",),
         "requires_key": True,
-        "label": "DeepSeek API (OpenAI-Compatible)",
+        "label": "DeepSeek API (V4 Pro / V4.1 Flash)",
+    },
+    "ollama": {
+        "base_url": "http://127.0.0.1:11434/v1",
+        "default_model": "qwen4:35b-a3b",
+        "env_keys": ("CROSS_VENDOR_API_KEY",),
+        "secret_file": None,
+        "base_url_envs": ("CROSS_VENDOR_BASE_URL", "OLLAMA_BASE_URL"),
+        "requires_key": False,
+        "label": "Local / Colab GPU Ollama (AI Pro 200 CCUs/mo)",
+    },
+    "vllm": {
+        "base_url": "http://127.0.0.1:8000/v1",
+        "default_model": "Qwen/Qwen4-35B-A3B",
+        "env_keys": ("CROSS_VENDOR_API_KEY",),
+        "secret_file": None,
+        "base_url_envs": ("CROSS_VENDOR_BASE_URL", "VLLM_BASE_URL"),
+        "requires_key": False,
+        "label": "Local / Colab GPU vLLM (AI Pro 200 CCUs/mo)",
     },
     "openrouter": {
         "base_url": "https://openrouter.ai/api/v1",
-        "default_model": "qwen/qwen-max",
+        "default_model": "qwen/qwen4-max",
         "env_keys": ("OPENROUTER_API_KEY", "CROSS_VENDOR_API_KEY"),
         "secret_file": "openrouter_api_key",
         "base_url_envs": ("CROSS_VENDOR_BASE_URL",),
@@ -132,7 +114,7 @@ PROVIDER_PRESETS: Dict[str, Dict[str, Any]] = {
     },
     "custom": {
         "base_url": "",
-        "default_model": "qwen-max",
+        "default_model": "qwen4-max",
         "env_keys": ("CROSS_VENDOR_API_KEY", "OPENAI_API_KEY"),
         "secret_file": None,
         "base_url_envs": ("CROSS_VENDOR_BASE_URL",),
@@ -179,7 +161,7 @@ def resolve_endpoint(
         if "generativelanguage.googleapis.com" in lower_url or "gemini" in lower_model:
             raise ValueError(
                 "Cross-vendor guard triggered: Gemini endpoint/model detected. "
-                "Use a non-Gemini model (e.g., qwen-max, qwen2.5:32b, deepseek-reasoner) "
+                "Use a non-Gemini model (e.g., qwen4-max, qwen3.8-max, deepseek-v4-pro) "
                 "or explicitly pass --allow-same-vendor."
             )
 
@@ -251,7 +233,6 @@ def assemble_audit_packet(
         )
     ordered_files.append((f"DRAFT REPORT ({report_path.name})", report_path))
 
-    # Core verification files first so they are never starved
     for fname in ("number_check.md", "verified_metrics.json"):
         fp = workspace_dir / fname
         if fname in EXTRA_WS_FILES and fp.is_file():
@@ -284,7 +265,6 @@ def assemble_audit_packet(
             included_meta.append({"label": label, "path": path.name, "chars": 0, "truncated": True, "skipped": True})
             continue
         files_left = len(ordered_files) - idx
-        # Reserve at least 6,000 chars per remaining file so no core artifact is ever skipped
         reserve_for_rest = 6000 * (files_left - 1)
         cap = 35000 if idx == 0 else 18000
         allowance = min(remaining, max(6000, min(cap, remaining - reserve_for_rest)))
@@ -337,7 +317,6 @@ def call_openai_compatible(
             raw_text = resp.read().decode("utf-8", errors="replace")
     except urllib.error.HTTPError as exc:
         err_preview = exc.read().decode("utf-8", errors="replace")[:400]
-        # Never echo Authorization headers or raw keys
         raise RuntimeError(f"HTTP {exc.code} from {endpoint['host_display']}: {err_preview}") from exc
     except urllib.error.URLError as exc:
         raise RuntimeError(f"Connection failed to {endpoint['host_display']}: {exc.reason}") from exc
@@ -386,14 +365,14 @@ def format_audit_document(
 
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(
-        description=f"Pure-stdlib Cross-Vendor Independent Auditor for {REPO_SLUG} (Qwen API, Colab Ollama/vLLM, DeepSeek, OpenRouter)."
+        description=f"Pure-stdlib Cross-Vendor Independent Auditor for {REPO_SLUG} (Qwen API, DeepSeek, Colab Ollama/vLLM)."
     )
     parser.add_argument("--target", "--ticker", dest="target", required=True, help="Target workspace slug (e.g. AAPL)")
     parser.add_argument("--workspace-dir", default="", help="Optional explicit workspace directory path (defaults to workspace/<TARGET>)")
     parser.add_argument("--output", default="", help="Optional output path (defaults to <workspace_dir>/audit_report_cross_vendor.md)")
     parser.add_argument("--provider", choices=sorted(PROVIDER_PRESETS.keys()), default="qwen-intl", help="Provider preset (default: qwen-intl)")
     parser.add_argument("--base-url", default="", help="Override OpenAI-compatible base URL")
-    parser.add_argument("--model", default="", help="Override model ID (e.g. qwen-max, qwen3-max, qwen2.5:32b)")
+    parser.add_argument("--model", default="", help="Override model ID (e.g. qwen4-max, qwen3.8-max, qwen3.8-flash, deepseek-v4-pro)")
     parser.add_argument("--api-key-env", default="", help="Explicit environment variable name holding the API key")
     parser.add_argument("--max-input-chars", type=int, default=DEFAULT_MAX_INPUT_CHARS, help="Max total context chars sent to auditor")
     parser.add_argument("--max-tokens", type=int, default=DEFAULT_MAX_TOKENS, help="Max completion tokens")
